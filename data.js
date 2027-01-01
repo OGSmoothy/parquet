@@ -5,7 +5,7 @@ const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); r
 const at = (n, h = '00:00') => ymd(addDays(new Date(), n)) + 'T' + h;
 
 const THEMES = {
-  celtic: { l: 'Celtic', c: '#07603a', d: '#044328', s: '#c2ead4' },
+  celtic: { l: 'Celtic', c: '#04703d', d: '#023a20', s: '#7df0b4' },
   grenat: { l: 'Grenat', c: '#7a1633', d: '#5a0c23', s: '#ffd0da' },
   cobalt: { l: 'Cobalt', c: '#1d3fbf', d: '#132c8f', s: '#cfdcff' },
   violet: { l: 'Violet', c: '#4f2a8c', d: '#381a69', s: '#e2d3ff' },
@@ -16,10 +16,10 @@ const THEMES = {
 function emptyState() {
   return {
     v: 1, created: at(0),
-    club: { name: 'Mon club', short: 'MC', city: '', season: '', theme: 'grenat' },
-    gyms: [], coaches: [], teams: [], players: [], matches: [], events: [], news: [], docs: [], msgs: [], ads: [], notifs: [],
+    club: { name: 'Mon club', short: 'MC', city: '', season: '', theme: 'celtic' },
+    gyms: [], coaches: [], teams: [], players: [], matches: [], events: [], news: [], docs: [], ads: [], notifs: [],
     att: {}, cancelled: {},
-    me: { name: 'Parent', role: 'admin', kids: [], votes: {}, likes: {}, read: {}, seen: '', filter: '', mode: 'auto', size: 1 }
+    me: { name: '', role: '', kids: [], votes: {}, likes: {}, read: {}, seen: '', filter: '', mode: 'auto', size: 1 }
   };
 }
 
@@ -30,7 +30,7 @@ function demoState() {
   const pick = a => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const now = new Date(), y = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
   S.club = { name: 'Celtic La Riche Basket', short: 'CLRB', city: 'La Riche', season: y + '-' + (y + 1), theme: 'celtic', demo: true, logo: 'icons/club.png', mail: 'celticlariche@gmail.com', links: [['Instagram', 'https://www.instagram.com/celticlarichebasket/'], ['Facebook', 'https://www.facebook.com/CelticLaRicheBasket']] };
-  S.me = { ...S.me, name: 'Camille Morel', role: 'parent' };
+  S.me = { ...S.me };
 
   S.gyms = [{ id: 'g1', name: 'Complexe Jean-Marie Bialy', addr: '6 rue du Petit Plessis, 37520 La Riche' }];
   S.coaches = [
@@ -74,7 +74,7 @@ function demoState() {
     const nums = []; while (nums.length < size) { const n = int(4, 33); if (!nums.includes(n)) nums.push(n); }
     for (let i = 0; i < size; i++) {
       const ok = () => rnd() > .1;
-      S.players.push({ id: id + '-' + i, first: firsts[i], last: pick(N), num: nums[i], team: id, doc: { licence: ok(), sante: ok(), image: ok(), cotis: ok() } });
+      S.players.push({ id: id + '-' + i, first: firsts[i], last: pick(N), num: nums[i], team: id, naiss: ymd(new Date(/^U/.test(name) ? y + 1 - +/\d+/.exec(name)[0] + int(0, 1) : int(1984, 2003), int(0, 11), int(1, 28))), doc: { licence: ok(), sante: ok(), image: ok(), cotis: ok() } });
     }
     // Matchs : samedis passés et à venir
     const toSat = (6 - now.getDay() + 7) % 7 || 7;
@@ -88,8 +88,8 @@ function demoState() {
   });
 
   const jade = S.players.find(p => p.team === 'u11f'), malo = S.players.find(p => p.team === 'u15m');
-  Object.assign(jade, { first: 'Jade', last: 'Morel', num: 7, doc: { licence: true, sante: true, image: true, cotis: true } });
-  Object.assign(malo, { first: 'Malo', last: 'Morel', num: 12, doc: { licence: true, sante: false, image: true, cotis: true } });
+  Object.assign(jade, { first: 'Jade', last: 'Morel', num: 7, naiss: (y - 10) + '-03-14', doc: { licence: true, sante: true, image: true, cotis: true } });
+  Object.assign(malo, { first: 'Malo', last: 'Morel', num: 12, naiss: (y - 14) + '-09-02', doc: { licence: true, sante: false, image: true, cotis: true } });
   S.players.filter(p => p.team === 'u11f' && p !== jade && p.first === 'Jade').forEach(p => p.first = 'Elsa');
   S.players.filter(p => p.team === 'u15m' && p !== malo && p.first === 'Malo').forEach(p => p.first = 'Basile');
   S.me.kids = [jade.id, malo.id];
@@ -113,7 +113,7 @@ function demoState() {
     { id: 'n1', title: 'Samedi, venez un peu plus tôt', body: 'Les matchs s\'enchaînent toute la journée au complexe Bialy. Merci d\'arriver en avance et de garder les deux paires de chaussures dans le sac.', tag: 'Info pratique', aud: [], pin: true, urgent: true, date: at(0, '08:40'), author: 'Bureau du club', likes: 6 },
     { id: 'n2', title: 'Quelle couleur pour les nouveaux sweats ?', body: 'La commande part à la fin du mois. Dites-nous ce que vous préférez, le bureau suivra le vote.', tag: 'Sondage', aud: [], pin: false, urgent: false, date: at(-1, '18:10'), author: 'Nadia Lopes', likes: 14, poll: { opts: [{ t: 'Vert, logo blanc', n: 31 }, { t: 'Gris chiné, logo vert', n: 24 }, { t: 'Noir, logo vert', n: 12 }] } },
     { id: 'n3', title: 'Les U11 Filles enchaînent', body: 'Belle défense et beaucoup de passes samedi dernier. Bravo à toutes les joueuses, et merci aux parents pour le bruit en tribune.', tag: 'Résultat', aud: ['u11f'], pin: false, urgent: false, date: at(-5, '20:15'), author: 'Inès Barbier', likes: 22 },
-    { id: 'n4', title: 'On cherche deux officiels de table', body: 'Une formation d\'une heure suffit pour tenir la feuille de match électronique. Le club offre le café et les crêpes. Parlez-en à Karim ou écrivez dans le salon des parents.', tag: 'Bénévoles', aud: [], pin: false, urgent: false, date: at(-8, '12:00'), author: 'Bureau du club', likes: 9 }
+    { id: 'n4', title: 'On cherche deux officiels de table', body: 'Une formation d\'une heure suffit pour tenir la feuille de match électronique. Le club offre le café et les crêpes. Parlez-en à un coach à la fin d\'une séance.', tag: 'Bénévoles', aud: [], pin: false, urgent: false, date: at(-8, '12:00'), author: 'Bureau du club', likes: 9 }
   ];
   S.docs = [
     { id: 'd0', title: 'Créneaux du club', body: 'Enfants : lundi 18 h à 20 h 30, mardi 17 h à 20 h 30, mercredi 16 h à 20 h, jeudi et vendredi 17 h à 20 h.\nAdultes : mardi 20 h 30 à 23 h, jeudi 20 h à 23 h.\nVivre ensemble, horaires adaptés : mercredi 18 h 30 à 19 h 30.\nCréneaux repris de la page du club sur ville-lariche.fr, à vérifier pour cette saison. La répartition par équipe dans l\'app est un exemple.', url: 'https://www.ville-lariche.fr/associations/celtic-la-riche-basket/' },
@@ -121,19 +121,10 @@ function demoState() {
     { id: 'd2', title: 'Que mettre dans le sac ?', body: 'Chaussures propres réservées à la salle, gourde marquée au nom de l\'enfant, tenue de rechange, serviette.\nLes soirs de match : maillot du club et sweat.', url: '' },
     { id: 'd3', title: 'Lire un classement', body: 'Une victoire rapporte 2 points, une défaite 1 point, un forfait 0 point.\nÀ égalité, on regarde d\'abord les matchs entre les équipes concernées. L\'app classe à la différence de points : le classement officiel de la fédération fait foi.', url: '' }
   ];
-  const msg = (ch, by, d, h, txt, staff) => S.msgs.push({ id: 'q' + S.msgs.length, ch, by, staff: !!staff, t: at(d, h), txt });
-  msg('parents', 'Marc Petit', -2, '19:02', 'Quelqu\'un a trouvé une gourde bleue mercredi au gymnase ?');
-  msg('parents', 'Julie Roux', -2, '19:20', 'Oui, elle est posée dans le local ballon.');
-  msg('parents', 'Aïcha Benali', -1, '12:45', 'Je peux emmener deux enfants à la galette, départ centre-ville à 18 h.');
-  msg('u11f', 'Inès Barbier', -3, '20:05', 'Bonsoir à tous. Samedi on travaille la relance : n\'oubliez pas les maillots blancs.', true);
-  msg('u11f', 'Sofia Diallo', -3, '20:31', 'Je m\'occupe du goûter. J\'ai encore deux places en voiture.');
-  msg('u11f', 'Inès Barbier', 0, '09:15', 'Merci Sofia ! Il me manque quelques réponses pour samedi, tout se passe dans l\'agenda.', true);
-  msg('u15m', 'Karim Haddad', -1, '21:10', 'Déplacement samedi : rendez-vous à la salle, on part ensemble.', true);
-  msg('u15m', 'Aïcha Benali', -1, '21:24', 'Quatre places dans ma voiture.');
   S.ads = [
-    { id: 'a1', kind: 'don', title: 'Chaussures de salle', size: '34', price: '', by: 'Julie Roux', t: at(-1, '10:00'), txt: 'Portées une demi-saison, semelles en bon état.' },
-    { id: 'a2', kind: 'vente', title: 'Sweat du club', size: '12 ans', price: '15', by: 'Marc Petit', t: at(-4, '18:30'), txt: 'Ancien modèle, comme neuf.' },
-    { id: 'a3', kind: 'cherche', title: 'Short vert', size: '10 ans', price: '', by: 'Sofia Diallo', t: at(-6, '09:30'), txt: 'Pour dépanner jusqu\'à la prochaine commande.' }
+    { id: 'a1', kind: 'don', title: 'Chaussures de salle', size: '34', price: '', by: 'Julie Roux', pid: 'demo', ok: true, inter: [], t: at(-1, '10:00'), txt: 'Portées une demi-saison, semelles en bon état.' },
+    { id: 'a2', kind: 'vente', title: 'Sweat du club', size: '12 ans', price: '15', by: 'Marc Petit', pid: 'demo', ok: true, inter: [], t: at(-4, '18:30'), txt: 'Ancien modèle, comme neuf.' },
+    { id: 'a3', kind: 'cherche', title: 'Short vert', size: '10 ans', price: '', by: 'Sofia Diallo', pid: 'demo', ok: false, inter: [], t: at(-6, '09:30'), txt: 'Pour dépanner jusqu\'à la prochaine commande.' }
   ];
   S.notifs = [
     { id: 'o1', t: at(0, '08:40'), txt: 'Info urgente : samedi, venez un peu plus tôt', to: 'actu-n1', aud: [] },

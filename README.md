@@ -2,21 +2,26 @@
 
 L'app du club de basket, pour les parents, les coachs et les admins. PWA mobile, sans étape de build, comme Lectopia et Pokédex.
 
-- **Parents** : prochain match sur l'accueil, réponse présent ou absent, agenda et export calendrier, équipes, coachs, classements, stages et événements avec inscription, bénévoles, covoiturage, discussions, petites annonces.
-- **Coachs** : appel, convocations, mot du coach, table de marque, annulation d'une séance avec info aux familles.
-- **Admins** : actus, sondages, infos urgentes, matchs, stages, licenciés (import depuis un tableur, dossiers), équipes et horaires, classements, documents, couleurs du club, sauvegarde.
+- **Parents et licenciés** : reconnus par le nom et la date de naissance du licencié. Prochain match, réponse présent ou absent, agenda, équipes, classements, stages, entraide (coups de main, covoiturage, annonces relues par le club).
+- **Coachs** (mot de passe) : actus, matchs, stages, documents, appel, scores en direct, validation des annonces.
+- **Admins** (mot de passe) : tout ce que font les coachs, plus sondages, actus, sondages, infos urgentes, matchs, stages, licenciés (import depuis un tableur, dossiers), équipes et horaires, classements, documents, couleurs du club, sauvegarde.
 
 ## État : maquette de test pour Celtic La Riche Basket (non officielle)
 Joueurs, coachs, matchs, stages et résultats sont fictifs. Logo, adresse du gymnase et créneaux viennent des pages publiques du club et de la ville.
 
-Par défaut, les données restent sur l'appareil. **Espace admin > Partage en ligne** met le club en ligne et donne trois liens : parents, coachs, admins. Le rôle est vérifié côté serveur.
+## Sécurité
+- Le code publié ne contient aucune donnée du club. Rien ne s'affiche avant de s'identifier.
+- Le serveur vérifie chaque lecture et chaque écriture. Une famille ne reçoit que l'effectif de ses équipes (prénom et initiale), des présences anonymes, et jamais de date de naissance.
+- Mots de passe hachés (bcrypt), jetons stockés sous forme d'empreinte, essais limités par connexion et par licencié.
+- Les admins voient qui est connecté, retirent un accès et changent les mots de passe.
+- Pas de messagerie : les échanges libres entre adultes et mineurs demandent une modération que le club n'a pas.
 
-À faire avant d'y mettre de vrais licenciés : projet Supabase au nom du club, comptes personnels, dossiers visibles seulement par la famille et le club, accord du club et information des familles (RGPD). Aujourd'hui, toute personne qui a un lien peut lire tout le contenu.
+Avant d'y mettre de vrais licenciés : projet Supabase au nom du club, accord du bureau, information des familles (RGPD), un compte nominatif par coach.
 
 ## Base de données
-`supabase.sql` : tables `parquet_espaces` et `parquet_fiches`, accessibles uniquement par quatre fonctions. Pour changer de projet, exécuter ce fichier puis modifier l'adresse et la clé publique en haut de `sync.js`.
+`supabase.sql` : quatre tables `parquet_*`, accessibles uniquement par des fonctions. Pour changer de projet, exécuter ce fichier puis modifier l'adresse et la clé publique en haut de `sync.js`.
 
 ## Fichiers
-`index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `sync.js` (partage entre téléphones), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
+`index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `sync.js` (accès et synchronisation), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
 
 Test local : `python3 -m http.server 8000`.
