@@ -29,7 +29,7 @@ const Sync = (() => {
   function merge(b, m, t, k) {
     if (eq(m, b)) return t; if (eq(t, b)) return m;
     if ((k === 'n' || k === 'likes') && typeof b === 'number') return t + m - b; /* deux votes identiques comptent pour deux */
-    if (eq(m, t)) return m; if (m == null || t == null) return null;
+    if ((typeof m !== 'object' || typeof t !== 'object') && eq(m, t)) return m; if (m == null || t == null) return null;
     if (typeof m === 'number' && typeof t === 'number' && typeof b === 'number') return t + m - b;
     if (Array.isArray(m) && Array.isArray(t)) {
       const B = Array.isArray(b) ? b : [];
