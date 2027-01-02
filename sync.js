@@ -81,7 +81,7 @@ const Sync = (() => {
   function soon(ms = 500) { if (!st) return; clearTimeout(timer); timer = setTimeout(loop, ms); }
   async function loop() { clearTimeout(timer); if (!document.hidden) await run(); if (st) { clearTimeout(timer); timer = setTimeout(loop, S.matches.some(m => m.status === 'live') ? 4000 : 12000); } }
   const label = () => state === 'off' ? 'Pas de connexion, l\'envoi reprendra tout seul' : state === 'ok' ? 'À jour' : 'Connexion en cours';
-  const badge = () => { const e = document.querySelector('#netstate'); if (e) e.textContent = label(); };
+  const badge = () => { document.body.classList.toggle('offline', !!st && state === 'off'); const e = document.querySelector('#netstate'); if (e) e.textContent = label(); };
   async function enter(r, seed) {
     if (r.erreur) return r.erreur;
     const me = S.me; S = seed ? demoState() : emptyState(); Object.assign(S.me, { mode: me.mode, size: me.size, name: r.nom, role: r.role, kids: seed ? S.me.kids : [] });

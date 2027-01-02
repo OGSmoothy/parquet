@@ -25,3 +25,6 @@ Avant d'y mettre de vrais licenciés : projet Supabase au nom du club, accord du
 `index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `sync.js` (accès et synchronisation), `splash.js` (animation de démarrage), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
 
 Test local : `python3 -m http.server 8000`.
+
+## Publier une mise à jour
+Augmenter `VERSION` dans `sw.js`, puis pousser sur `main`. Les appareils ouverts proposent « Actualiser ».

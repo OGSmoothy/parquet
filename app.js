@@ -130,7 +130,7 @@ const P = {
     return `<section class="hero"><header class="top">${crest('', true)}<h1>${esc(S.club.name)}</h1><div class="right"><a class="round" href="#recherche" aria-label="Rechercher">${ic('search')}</a><a class="round" href="#notifs" aria-label="Notifications${un ? ', ' + un + ' non lues' : ''}">${ic('bell')}${un ? `<em>${un}</em>` : ''}</a>${isStaff() ? `<a class="round" href="#profil" aria-label="Mon profil">${ic('user')}</a>` : ''}</div></header>
     ${kidChips()}
     ${nx ? `<div class="floor">${court}<a class="duel" href="#evt-${nx.id}"><span class="side">${crest('', true)}<b>${esc(team(nx.team).name)}</b></span>
-      <span class="mid">${m.status === 'live' ? `<b class="big">${m.sf}-${m.sa}</b><small>${m.q > 4 ? 'Prolongation' : 'Quart-temps ' + m.q}</small>` : `<b class="big">${n === 0 ? hm(nx.start) : n === 1 ? 'Demain' : n + ' j'}</b><small>${n === 0 ? 'aujourd\'hui' : n === 1 ? hm(nx.start) : 'avant le match'}</small>`}</span>
+      <span class="mid">${m.status === 'live' ? `<b class="big">${m.sf}-${m.sa}</b><small>${m.q > 4 ? 'Prolongation' : 'Quart-temps ' + m.q}</small>` : `<b class="big ${n < 2 ? 'long' : ''}">${n === 0 ? hm(nx.start) : n === 1 ? 'Demain' : n + ' j'}</b><small>${n === 0 ? 'aujourd\'hui' : n === 1 ? hm(nx.start) : 'avant le match'}</small>`}</span>
       <span class="side">${crest(m.opp)}<b>${esc(m.opp)}</b></span></a></div>
       <div class="heroinfo"><p><b>${esc(cap1(dLong(nx.start)))}, ${hm(nx.start)}</b><br>${m.home ? 'À domicile' : 'À l\'extérieur'}, ${esc(gymName(nx.place))}<br>Rendez-vous à ${hm(minus(nx.start, m.rdv))}</p>${m.status === 'live' ? '' : ks.map(k => yesNo(nx, k)).join('')}</div>`
       : `<div class="floor none">${court}<p>${S.teams.length ? 'Pas de match prévu pour le moment.' : 'Le terrain est prêt. Commencez par créer vos équipes.'}</p>${isAdmin() ? '<a class="btn light" href="#admin">Ouvrir l\'espace admin</a>' : ''}</div>`}</section>
@@ -156,7 +156,7 @@ const P = {
     const next = agenda(ymd(addDays(new Date(UI.day + 'T12:00'), 1)), ymd(addDays(new Date(UI.day + 'T12:00'), 10)), teams).filter(e => e.start.slice(0, 10) > UI.day).slice(0, 8);
     return topbar('Agenda', `<button class="round" data-a="icsall" aria-label="Ajouter à mon calendrier">${ic('down')}</button>${isStaff() ? `<a class="round hot" href="#creer" aria-label="Ajouter">${ic('plus')}</a>` : ''}`, false) +
       `<div class="body">${myTeams().length ? seg('ag', UI.ag, [['mine', S.me.role === 'joueur' ? 'Mon équipe' : 'Mes enfants'], ['all', 'Tout le club']]) : ''}${UI.ag === 'mine' ? kidChips() : ''}
-      <div class="cal"><div class="calh"><button class="round" data-a="month" data-v="-1" aria-label="Mois précédent">${ic('back')}</button><b>${esc(cap1(dMonth(first)))}</b><button class="round" data-a="month" data-v="1" aria-label="Mois suivant">${ic('next')}</button></div>
+      <div class="cal"><div class="calh"><button class="round" data-a="month" data-v="-1" aria-label="Mois précédent">${ic('back')}</button><b>${esc(cap1(dMonth(first)))}</b>${UI.day !== today ? `<button class="mini" data-a="day" data-v="${today}">Aujourd'hui</button>` : ''}<button class="round" data-a="month" data-v="1" aria-label="Mois suivant">${ic('next')}</button></div>
       <div class="grid dow">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span>${x}</span>`).join('')}</div><div class="grid">${cells}</div>
       <p class="legend"><span><u class="match"></u>Match</span><span><u class="train"></u>Entraînement</span><span><u class="stage"></u>Stage</span><span><u class="event"></u>Événement</span></p></div>
       <div class="calist"><h2>${esc(cap1(dLong(UI.day + 'T12:00')))}</h2><div class="panel">${on(UI.day).map(e => evRow(e)).join('') || empty('cal', 'Rien ce jour-là.')}</div>
@@ -191,7 +191,7 @@ const P = {
 
   club() {
     const t = UI.club, staff = isStaff(); let c;
-    if (t === 'actus') c = `<div class="feed">${visNews().map(n => newsItem(n)).join('') || empty('club', 'Pas encore d\'actu.', staff ? '<a class="btn" href="#f-actu">Publier la première</a>' : '')}</div>`;
+    if (t === 'actus') c = `<h2 class="sr">Actus</h2><div class="feed">${visNews().map(n => newsItem(n)).join('') || empty('club', 'Pas encore d\'actu.', staff ? '<a class="btn" href="#f-actu">Publier la première</a>' : '')}</div>`;
     else if (t === 'stages') { const up = S.events.filter(e => e.end >= nowS()).sort((a, b) => a.start.localeCompare(b.start)), g = k => up.filter(e => e.kind === k); c = [['stage', 'Stages'], ['event', 'Événements']].map(([k, l]) => `<h2>${l}</h2><div class="panel">${g(k).map(evCard).join('') || empty(typeIc[k], 'Rien de prévu pour l\'instant.')}</div>`).join(''); }
     else c = `<h2>Gymnases</h2><div class="panel">${S.gyms.map(g => `<a class="line" target="_blank" rel="noopener" href="${mapUrl(g.addr)}">${ic('pin')}<span><b>${esc(g.name)}</b><small>${esc(g.addr)}</small></span>${ic('link')}</a>`).join('') || empty('pin', 'Aucun gymnase.')}</div>
       <h2>Documents</h2><div class="panel">${S.docs.map(d => `<a class="line" href="#doc-${d.id}">${ic('file')}<span><b>${esc(d.title)}</b></span>${ic('next')}</a>`).join('') || empty('file', 'Aucun document.')}</div>
@@ -208,7 +208,7 @@ const P = {
       <p class="err" role="alert"></p><button class="btn">${k === 'parent' ? 'Retrouver mon enfant' : 'Me retrouver'}</button></form><p class="hint">Ces informations servent seulement à vérifier la licence. La date de naissance n'est jamais affichée aux autres familles.</p></div>`;
     if (k === 'staff') return head('Coachs et admins', 'Le mot de passe du club ouvre les bons droits.') + `<div class="body"><form data-f="entree" data-k="staff" novalidate>${f('nom', 'Votre prénom et votre nom', 'text', 'autocomplete="name" maxlength="60"')}${f('mdp', 'Mot de passe', 'password', 'autocomplete="current-password" maxlength="72"')}<p class="err" role="alert"></p><button class="btn">Se connecter</button></form></div>`;
     return `<section class="hero gate">${court}<div class="gatein"><img src="icons/club.png" alt="" width="132" height="136"><h1>Celtic La Riche Basket</h1><p>Entraînements, matchs et vie du club, sur votre téléphone.</p></div></section>
-      <div class="body doors"><a class="door" href="#entree-parent">${ic('users')}<span><b>Je suis parent</b><small>D'un ou plusieurs licenciés</small></span>${ic('next')}</a><a class="door" href="#entree-joueur">${ic('team')}<span><b>Je suis licencié</b><small>Joueur ou joueuse du club</small></span>${ic('next')}</a><a class="staffdoor" href="#entree-staff">${ic('lock')}Accès coachs et admins</a><p class="hint demo">Maquette de test, non officielle.</p></div>`;
+      <div class="body doors"><a class="door" href="#entree-parent">${ic('users')}<span><b>Je suis parent</b><small>D'un ou plusieurs licenciés</small></span>${ic('next')}</a><a class="door" href="#entree-joueur">${ic('team')}<span><b>Je suis licencié</b><small>Joueur ou joueuse du club</small></span>${ic('next')}</a><a class="staffdoor" href="#entree-staff">${ic('lock')}Accès coachs et admins</a>${installCard()}<p class="hint demo">Maquette de test, non officielle.</p></div>`;
   },
 
   installer(k) {
@@ -229,9 +229,14 @@ const P = {
     <h2>${player ? 'Ma fiche' : 'Mes enfants'}${player ? '' : fam ? '<a href="#enfant">Ajouter</a>' : '<a href="#enfants">Modifier</a>'}</h2><div class="panel">${myKids().map(k => `<a class="line" href="#joueur-${k.id}">${jersey(k.num, 'us')}<span><b>${esc(k.first)} ${esc(k.last)}</b><small>${esc(team(k.team).name)}</small></span>${ic('next')}</a>`).join('') || empty('users', 'Vos enfants jouent au club ? Ajoutez-les pour voir leurs matchs en premier.')}</div>
     <h2>Affichage</h2><div class="panel form"><span class="lb">Apparence</span>${seg('mode', m.mode, [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']])}<span class="lb">Taille du texte</span>${seg('size', String(m.size), [['1', 'Normale'], ['1.1', 'Grande'], ['1.22', 'Très grande']])}</div>
     ${fam ? '' : `<h2>Affichage de l'app</h2><div class="panel form">${seg('role', m.role, [[real, 'Vue ' + real], ['parent', 'Vue parent']])}</div>${isStaff() ? `<a class="btn" href="#admin">${ic('gear')}Ouvrir l'espace ${m.role}</a>` : ''}`}
-    <h2>Mon accès</h2><div class="panel"><div class="line">${ic('shield')}<span><b>Connecté sur cet appareil</b><small id="netstate">${Sync.label()}</small></span></div><button class="line" data-a="leave">${ic('out')}<span><b>Se déconnecter</b><small>Efface les données du club de cet appareil</small></span></button></div></div>`;
+    <h2>Mon accès</h2><div class="panel"><div class="line">${ic('shield')}<span><b>Connecté sur cet appareil</b><small id="netstate">${Sync.label()}</small></span></div><button class="line" data-a="leave">${ic('out')}<span><b>Se déconnecter</b><small>Efface les données du club de cet appareil</small></span></button></div>${installCard()}</div>`;
   }
 };
+let installer = null;
+const installed = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone;
+const installCard = () => installed() ? '' : installer ? `<button class="btn soft" data-a="install">${ic('down')}Installer l'app sur ce téléphone</button>` : /iPhone|iPad/.test(navigator.userAgent) ? `<p class="hint ios">${ic('share')}<span>Pour l'installer : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</span></p>` : '';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if (['entree', 'profil'].includes(cur.page) && !cur.arg) draw(cur.page, cur.arg, true); });
+addEventListener('appinstalled', () => { installer = null; });
 const ROLE = { parent: 'Parent', joueur: 'Licencié', coach: 'Coach', admin: 'Admin' };
 const DOCN = { licence: 'licence signée', sante: 'questionnaire de santé', image: 'autorisation photo', cotis: 'cotisation' };
 const missing = p => 'Il manque : ' + Object.keys(DOCN).filter(k => !p.doc[k]).map(k => DOCN[k]).join(', ');
@@ -311,44 +316,87 @@ function route() {
   if (!P[n] || ((n === 'admin' || n === 'gestion' || n === 'marque') && !isStaff())) { n = 'accueil'; a = ''; }
   draw(n, a);
 }
+/* Met à jour seulement ce qui a changé : pas de clignotement, le focus et les textes saisis restent en place */
+function patch(x, y) {
+  if (x.isEqualNode(y)) return;
+  if (x.nodeType !== 1) { x.nodeValue = y.nodeValue; return; }
+  for (const { name } of [...x.attributes]) if (!y.hasAttribute(name)) x.removeAttribute(name);
+  for (const { name, value } of [...y.attributes]) if (x.getAttribute(name) !== value) x.setAttribute(name, value);
+  children(x, y);
+}
+function children(a, b) {
+  let x = a.firstChild;
+  for (const y of [...b.childNodes]) {
+    if (!x) { a.append(y); continue; }
+    const nx = x.nextSibling;
+    if (x.nodeType === y.nodeType && x.nodeName === y.nodeName && x.id === y.id) patch(x, y); else x.replaceWith(y);
+    x = nx;
+  }
+  while (x) { const nx = x.nextSibling; x.remove(); x = nx; }
+}
+function morph(el, html) { const t = document.createElement('template'); t.innerHTML = html; children(el, t.content); }
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const depth = n => TABS().some(t => t[0] === n) || n === 'entree' ? 0 : n === 'gestion' || n === 'marque' ? 2 : 1;
 function draw(n, a, keep) {
-  const pg = $('#page'), same = cur.page === n && cur.arg === a;
-  if (!same && cur.page) scrolls[cur.page + cur.arg] = scrollY;
-  cur = { page: n, arg: a };
-  const render = () => { pg.className = 'p-' + n; pg.innerHTML = P[n](a); tabs(); if (!same) scrollTo(0, TABS().some(t => t[0] === n) ? scrolls[n + a] || 0 : 0); };
-  if (!same && !keep && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(render).ready.catch(() => { }); else render();
+  const pg = $('#page'), same = cur.page === n && cur.arg === a, html = P[n](a);
+  if (same) { morph(pg, html); tabs(); }
+  else {
+    const from = cur.page, d = from ? depth(n) - depth(from) || (n === 'entree' ? (a ? 1 : -1) : 0) : 0, nav = d > 0 ? 'fwd' : d < 0 ? 'back' : 'tab';
+    if (from) scrolls[from + cur.arg] = scrollY; cur = { page: n, arg: a };
+    const render = () => { pg.className = 'p-' + n; pg.innerHTML = html; tabs(); scrollTo(0, nav === 'fwd' ? 0 : scrolls[n + a] || 0); };
+    if (from && !keep && document.startViewTransition && !calm()) { document.documentElement.dataset.nav = nav; const v = document.startViewTransition(render); v.ready.catch(() => { }); v.updateCallbackDone.then(() => entered(n)); } else { render(); entered(n); }
+  }
   if (n === 'notifs') { S.notifs.forEach(x => S.me.read[x.id] = 1); store.save(); }
 }
+function entered(n) { if (n === 'recherche') $('#q')?.focus(); }
 function tabs() {
   const gate = !Sync.on(); document.body.classList.toggle('gated', gate); if (gate) { $('#tabs').innerHTML = ''; return; }
   let on = cur.page; while (!TABS().some(t => t[0] === on)) on = UP[on] || 'accueil';
-  $('#tabs').innerHTML = TABS().map(([h, i, l]) => `<a href="#${h}" ${on === h ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('');
+  morph($('#tabs'), TABS().map(([h, i, l]) => `<a href="#${h}" ${on === h ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join(''));
 }
+let sheetOn = false, byeT = 0; const DRAFT = {};
 function openSheet(n, a, fresh) {
-  const s = $('#sheet'), y = s.querySelector('.inner')?.scrollTop || 0;
-  if (s.hidden) lastFocus = document.activeElement;
-  s.innerHTML = `<div class="grab"><i></i><button class="round" data-a="close" aria-label="Fermer">${ic('x')}</button></div><div class="inner">${H[n](a)}</div>`;
-  s.hidden = $('#scrim').hidden = false; $('#page').inert = $('#tabs').inert = true; document.body.classList.add('lock');
-  if (fresh) { s.style.transform = ''; s.focus({ preventScroll: true }); } else s.querySelector('.inner').scrollTop = y;
-  if (n === 'affiche') poster(a);
+  const s = $('#sheet'), was = sheetOn, body = H[n](a);
+  clearTimeout(byeT); s.classList.remove('bye'); $('#scrim').classList.remove('bye');
+  if (was && !fresh) { morph($('.inner', s), body); return; }
+  if (!was) lastFocus = document.activeElement;
+  s.innerHTML = `<div class="grab"><i></i><button class="round" data-a="close" aria-label="Fermer">${ic('x')}</button></div><div class="inner">${body}</div>`;
+  s.style.transform = s.style.transition = ''; s.setAttribute('aria-label', $('.st,h3', s)?.textContent || 'Détail');
+  s.hidden = $('#scrim').hidden = false; sheetOn = true; $('#page').inert = $('#tabs').inert = true; document.body.classList.add('lock');
+  if (was && !calm()) $('.inner', s).animate([{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
+  if (n === 'f') draft(a);
+  s.focus({ preventScroll: true }); if (n === 'affiche') poster(a);
 }
 function closeSheet() {
-  const s = $('#sheet'); if (s.hidden) return; sheetAt = '';
-  s.hidden = $('#scrim').hidden = true; s.innerHTML = ''; s.style.transform = ''; $('#page').inert = $('#tabs').inert = false; document.body.classList.remove('lock');
+  sheetAt = ''; if (!sheetOn) return; sheetOn = false;
+  const s = $('#sheet'), c = $('#scrim'), end = () => { s.hidden = c.hidden = true; s.innerHTML = ''; s.style.transform = s.style.transition = ''; s.classList.remove('bye'); c.classList.remove('bye'); };
+  $('#page').inert = $('#tabs').inert = false; document.body.classList.remove('lock');
   if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
+  if (calm()) return end(); s.style.transition = s.style.transform = ''; s.classList.add('bye'); c.classList.add('bye'); byeT = setTimeout(end, 230);
+}
+/* Un formulaire fermé par erreur se retrouve tel quel (jamais les mots de passe) */
+function draft(key) {
+  const d = DRAFT[key], f = $('#sheet form'); if (!d || !f) return;
+  for (const e of f.elements) { if (!e.name || e.type === 'password' || e.type === 'file') continue; const v = d.filter(x => x[0] === e.name).map(x => x[1]); if (e.type === 'checkbox' || e.type === 'radio') e.checked = v.includes(e.value); else if (v.length) e.value = v[0]; }
+  f.insertAdjacentHTML('afterbegin', `<p class="draft">${ic('edit')}<span>Votre brouillon est repris.</span><button type="button" class="mini" data-a="nodraft" data-k="${esc(key)}">Repartir de zéro</button></p>`);
 }
 const shut = () => { if (hops > 0) back(); else go(cur.page + (cur.arg ? '-' + cur.arg : '')); };
-function commit() { store.save(); Sync.soon(); if (cur.page) draw(cur.page, cur.arg, true); const [n, a] = parse(); if (H[n] && !$('#sheet').hidden) openSheet(n, a, false); }
+function commit() { store.save(); Sync.soon(); if (cur.page) draw(cur.page, cur.arg, true); const [n, a] = parse(); if (H[n] && sheetOn) openSheet(n, a, false); }
 /* Redessine après une mise à jour reçue, sans toucher à ce que la personne est en train d'écrire */
 function refresh() {
   if ($('#toast button')) $('#toast').className = '';
   if (cur.page && !['recherche', 'entree', 'installer'].includes(cur.page)) draw(cur.page, cur.arg, true);
-  const [n, x] = parse(); if (H[n] && !$('#sheet').hidden && !$('#sheet form') && n !== 'affiche') openSheet(n, x, false);
+  const [n, x] = parse(); if (H[n] && sheetOn && !$('#sheet form') && n !== 'affiche') openSheet(n, x, false);
 }
-let tt; function toast(t, undo) { const el = $('#toast'); el.textContent = t; if (undo) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = () => { const me = S.me; S = JSON.parse(undo); S.me = me; el.className = ''; paint(); commit(); }; el.append(b); } el.className = 'on'; clearTimeout(tt); tt = setTimeout(() => el.className = '', undo ? 6000 : 3200); }
+let tt; function toast(t, undo, label, act) {
+  const el = $('#toast'); el.textContent = t;
+  if (undo) { label = 'Annuler'; act = () => { const me = S.me; S = JSON.parse(undo); S.me = me; paint(); commit(); }; }
+  if (act) { const b = document.createElement('button'); b.textContent = label; b.onclick = e => { e.stopPropagation(); el.className = ''; act(); }; el.append(b); }
+  el.className = 'on'; clearTimeout(tt); tt = setTimeout(() => el.className = '', act ? 7000 : 2800);
+}
 const snap = () => JSON.stringify(S);
 function paint() {
-  const t = THEMES[S.club.theme] || THEMES.grenat, r = document.documentElement;
+  const t = THEMES[S.club.theme] || THEMES.celtic, r = document.documentElement;
   r.style.setProperty('--club', t.c); r.style.setProperty('--deep', t.d); r.style.setProperty('--soft', t.s);
   r.dataset.mode = S.me.mode; r.style.fontSize = 16 * S.me.size + 'px'; $('meta[name=theme-color]').content = t.c;
 }
@@ -367,7 +415,7 @@ function ics(evs) {
 }
 async function poster(id) {
   const m = by('matches', id), c = $('#poster'); if (!m || !c) return; await Promise.all([document.fonts.load('800 200px "Sofia XC"'), document.fonts.load('600 40px Sofia')]).catch(() => { });
-  const g = c.getContext('2d'), t = THEMES[S.club.theme] || THEMES.grenat, W = 1080, fin = m.status === 'final', txt = (s, x, y, px, w = 800, col = '#fff', max = 1000, f = '"Sofia XC"') => { g.fillStyle = col; do { g.font = w + ' ' + px + 'px ' + f + ', sans-serif'; } while (g.measureText(s).width > max && (px -= 4) > 20); g.fillText(s, x, y); };
+  const g = c.getContext('2d'), t = THEMES[S.club.theme] || THEMES.celtic, W = 1080, fin = m.status === 'final', txt = (s, x, y, px, w = 800, col = '#fff', max = 1000, f = '"Sofia XC"') => { g.fillStyle = col; do { g.font = w + ' ' + px + 'px ' + f + ', sans-serif'; } while (g.measureText(s).width > max && (px -= 4) > 20); g.fillText(s, x, y); };
   g.fillStyle = t.c; g.fillRect(0, 0, W, 1350); g.fillStyle = t.d; g.fillRect(375, 0, 330, 560);
   g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = 6; g.strokeRect(375, -10, 330, 570); g.beginPath(); g.arc(540, 560, 125, 0, 7); g.stroke(); g.beginPath(); g.moveTo(50, 0); g.lineTo(50, 200); g.bezierCurveTo(90, 940, 990, 940, 1030, 200); g.lineTo(1030, 0); g.stroke();
   if (!S.club.logo) { g.strokeStyle = '#ff7a1a'; g.lineWidth = 12; g.beginPath(); g.arc(540, 110, 38, 0, 7); g.stroke(); }
@@ -405,6 +453,8 @@ const A = {
   like: d => { const n = by('news', d.id), on = S.me.likes[d.id]; n.likes += on ? -1 : 1; S.me.likes[d.id] = !on; commit(); },
   vote: d => { const n = by('news', d.id), o = S.me.votes[d.id], v = +d.v; if (o === v) return; if (o != null) n.poll.opts[o].n--; n.poll.opts[v].n++; S.me.votes[d.id] = v; commit(); },
   reg: d => { const e = by('events', d.id), i = e.regs.indexOf(d.p); i < 0 ? e.regs.push(d.p) : e.regs.splice(i, 1); commit(); toast(i < 0 ? 'Inscription enregistrée.' : 'Inscription annulée.'); },
+  nodraft: d => { delete DRAFT[d.k]; openSheet('f', d.k, true); },
+  install: async () => { const e = installer; if (!e) return; installer = null; e.prompt(); await e.userChoice.catch(() => { }); draw(cur.page, cur.arg, true); },
   ics: d => saveFile('rendez-vous.ics', ics([evById(d.id)]), 'text/calendar'),
   icsall: () => { const l = agenda(at(0).slice(0, 10), at(90).slice(0, 10), UI.ag === 'mine' ? focusTeams() : null).filter(e => !e.off); saveFile('agenda-club.ics', ics(l), 'text/calendar'); },
   leave: async (d, el) => { el.disabled = true; await Sync.leave(); },
@@ -417,22 +467,29 @@ document.addEventListener('click', e => {
   const [a, x] = el.dataset.a.split(':'); if (a === 'ttab') { UI.teamTab[x] = el.dataset.v; return commit(); }
   A[a]?.(el.dataset, el);
 });
-document.addEventListener('input', e => { if (e.target.dataset.i === 'q') { UI.q = e.target.value; $('#found').innerHTML = found(); } });
+document.addEventListener('input', e => { const f = e.target.form; if (f?.dataset.f === 'form' && !/^(mdp|classement|restaurer)/.test(f.dataset.k)) DRAFT[f.dataset.k] = [...new FormData(f)].filter(x => typeof x[1] === 'string'); if (e.target.dataset.i === 'q') { UI.q = e.target.value; $('#found').innerHTML = found(); } });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   if (f.dataset.f === 'entree') enterForm(f);
   else if (f.dataset.f === 'form') submitForm(f);
 });
 document.addEventListener('keydown', e => {
-  if ($('#sheet').hidden) return;
+  if (!sheetOn) return;
   if (e.key === 'Escape') shut();
 });
-/* Glisser la fiche vers le bas pour la fermer */
-{ let y0 = null, dy = 0; const s = $('#sheet');
-  s.addEventListener('pointerdown', e => { if (e.target.closest('.grab') && !e.target.closest('button')) { y0 = e.clientY; dy = 0; s.setPointerCapture(e.pointerId); s.style.transition = 'none'; } });
-  s.addEventListener('pointermove', e => { if (y0 != null) { dy = Math.max(0, e.clientY - y0); s.style.transform = `translateY(${dy}px)`; } });
-  const end = () => { if (y0 == null) return; y0 = null; s.style.transition = ''; if (dy > 110) shut(); else s.style.transform = ''; };
-  s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end);
+/* Glisser la fiche vers le bas pour la fermer, depuis la poignée ou depuis le haut du contenu */
+{ const s = $('#sheet'); let y0 = null, x0 = 0, t0 = 0, dy = 0, on = false;
+  const down = (x, y, t) => { y0 = null; if (!sheetOn || t.closest('input,textarea,select,canvas,button.round')) return; if (!t.closest('.grab') && ($('.inner', s)?.scrollTop || 0) > 0) return; y0 = y; x0 = x; t0 = performance.now(); dy = 0; on = false; };
+  const move = (x, y, e) => { if (y0 == null) return; dy = y - y0; if (!on) { if (dy < -4 || Math.abs(x - x0) > Math.abs(dy) + 4) { y0 = null; return; } if (dy < 8) return; on = true; s.style.transition = 'none'; } if (e.cancelable) e.preventDefault(); s.style.transform = `translateY(${Math.max(0, dy)}px)`; };
+  const up = () => { if (y0 == null) return; y0 = null; if (!on) return; on = false; if (dy > 120 || dy / (performance.now() - t0) > .55) { shut(); } else { s.style.transition = ''; s.style.transform = ''; } };
+  s.addEventListener('touchstart', e => e.touches.length === 1 && down(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+  s.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+  s.addEventListener('touchend', up); s.addEventListener('touchcancel', up);
+  s.addEventListener('mousedown', e => e.target.closest('.grab') && down(e.clientX, e.clientY, e.target)); addEventListener('mousemove', e => move(e.clientX, e.clientY, e)); addEventListener('mouseup', up);
+}
+/* Balayer le calendrier pour changer de mois */
+{ let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { x0 = e.target.closest('.cal') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(t.clientY - y0)) A.month({ v: dx < 0 ? 1 : -1 }); });
 }
 addEventListener('hashchange', () => { hops++; route(); });
 
@@ -453,6 +510,10 @@ async function enterForm(f) {
 function start() {
   try { localStorage.removeItem('parquet.v1'); localStorage.removeItem('parquet.sync.v1'); } catch { }
   S = Sync.on() && store.load() || emptyState(); paint(); route(); Sync.start();
-  setInterval(() => { if (cur.page === 'accueil' && $('#sheet').hidden) draw('accueil', '', true); }, 6e4);
-  if ('serviceWorker' in navigator && !window.claude && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  setInterval(() => { if (cur.page === 'accueil' && !sheetOn && !document.hidden) draw('accueil', '', true); }, 6e4);
+  if ('serviceWorker' in navigator && !window.claude && /^https:|localhost/.test(location.href)) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); })).catch(() => { });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Une nouvelle version est prête.', null, 'Actualiser', () => location.reload()); });
+  }
 }
