@@ -19,10 +19,10 @@ Joueurs, coachs, matchs, stages et résultats sont fictifs. Logo, adresse du gym
 Avant d'y mettre de vrais licenciés : projet Supabase au nom du club, accord du bureau, information des familles (RGPD), un compte nominatif par coach.
 
 ## Base de données
-`supabase.sql` : quatre tables `parquet_*`, accessibles uniquement par des fonctions. Pour changer de projet, exécuter ce fichier puis modifier l'adresse et la clé publique en haut de `sync.js`.
+`supabase/1-acces.sql` puis `supabase/2-notifications.sql` : quatre tables `parquet_*`, accessibles uniquement par des fonctions. Pour changer de projet, exécuter ces deux fichiers, déployer la fonction `supabase/parquet-push.ts` (sans vérification JWT, elle contrôle son propre secret), adapter `push_url`, puis modifier l'adresse et la clé publique en haut de `sync.js`.
 
 ## Fichiers
-`index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `publier.js` (modèles et suggestions d'actus), `sync.js` (accès et synchronisation), `splash.js` (animation de démarrage), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
+`index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `push.js` (notifications), `publier.js` (modèles et suggestions d'actus), `sync.js` (accès et synchronisation), `splash.js` (animation de démarrage), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
 
 Test local : `python3 -m http.server 8000`.
 

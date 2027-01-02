@@ -96,6 +96,7 @@ const Sync = (() => {
       if (!more) return enter(r); if (r.erreur) return r.erreur;
       st.joueurs = r.joueurs; S.me.kids = r.joueurs; st.rev = 0; for (const p in st.base) st.base[p].r = 0; await run(); return '';
     },
+    call: (fn, body = {}, me) => rpc(fn, me ? { p_jeton: st.jeton, ...body } : body),
     access: id => rpc('acces', { p_jeton: st.jeton, p_retirer: id || null }),
     password: async (now, role, next) => (await rpc('mdp', { p_jeton: st.jeton, p_actuel: now, p_role: role, p_nouveau: next })).erreur || '',
     async leave() { try { await rpc('quitter', { p_jeton: st.jeton }); } catch { } out('Vous êtes déconnecté de cet appareil.'); },

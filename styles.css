@@ -167,6 +167,10 @@ a.line:active,button.line:active,.ev:active,.teamrow:active,.camp:active,.door:a
 .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.pv{border-radius:18px;padding:14px 16px 16px;box-shadow:inset 0 0 0 2px var(--ball)}.pvh{display:flex;justify-content:space-between;align-items:center;color:var(--mute)}.pv h3{display:block;font-size:1.25rem;line-height:1.2;margin:6px 0}.pv p{white-space:pre-line;margin-bottom:10px}.pv .bar{min-height:42px}.pv .poll{margin:0 0 10px}.pv textarea{margin-bottom:10px}
 .pub .hint{display:flex;gap:8px;padding:0}.pub .hint .ic{width:19px;height:19px}.gobar{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));z-index:2;margin:0 -20px calc(-28px - env(safe-area-inset-bottom));padding:12px 20px calc(22px + env(safe-area-inset-bottom));background:var(--sheet);border-top:1.5px solid var(--edge)}.gobar .btn{margin:0}.pub .err{margin:-6px 0}.make .free{box-shadow:inset 0 0 0 2px var(--ball);background:none}
 
+/* Notifications */
+.swb{width:100%;text-align:start;font-weight:650}.swb[aria-checked=true] i{background:var(--ok)}.swb[aria-checked=true] i::after{left:23px}.panel.form .chips{margin-top:12px}.panel.form .chips .chip:not([aria-pressed=true]){background:var(--tint)}
+.ask{margin-bottom:10px;padding-inline-end:8px}.ask .round{background:none;width:40px;box-shadow:none}
+
 /* Entrée */
 .gated{--pad:0}.gate{padding-bottom:30px}.gate .court{max-width:520px;margin:auto;height:400px;inset:0}.gate .key{opacity:.75}.gate.small .court{display:none}.gatein{position:relative;text-align:center;padding:calc(64px + env(safe-area-inset-top)) 24px 14px}.gatein img{filter:drop-shadow(0 10px 22px rgba(0,0,0,.35))}.gatein h1{font-size:2.1rem;font-weight:850;line-height:1.05;margin:20px auto 8px;max-width:11em}.gatein p,.gate.small p{max-width:30em;margin:auto}.gate .hoop,.gate .ln path:nth-of-type(n+2){display:none}
 .gate.small .top h1{font-size:1.6rem}.gate.small p{position:relative;padding:4px 20px 0}.gate.small{padding-bottom:26px}.gated .body{max-width:520px;padding-top:22px}

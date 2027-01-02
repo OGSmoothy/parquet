@@ -94,7 +94,7 @@ Object.assign(A, {
     const { M, p, r } = pubState(parse()[1]); p.tried = true; if (!r || r.err) { rePub(); return; }
     const u = snap(), id = uid(); r.act?.(); if (p.team) S.me.pubTeam = p.team;
     S.news.unshift({ id, title: r.title.trim(), body: r.body.trim(), tag: r.tag, aud: r.aud, pin: !!(r.pin || r.urgent), urgent: !!r.urgent, until: r.until || '', date: nowS(), author: S.me.name, likes: 0, ...(r.poll ? { poll: r.poll } : {}), ...(r.src ? { src: r.src } : {}) });
-    notify((r.urgent ? 'Info urgente : ' : r.poll ? 'Nouveau sondage : ' : '') + r.title.trim(), 'actu-' + id, r.aud);
+    notify((r.urgent ? 'Info urgente : ' : r.poll ? 'Nouveau sondage : ' : '') + r.title.trim(), 'actu-' + id, r.aud, r.urgent ? 'urgent' : p.k === 'resultat' ? '' : ['rappel', 'reponses'].includes(p.k) ? 'match' : 'club');
     PUB = null; store.save(); Sync.soon(); leave(cur.page + (cur.arg ? '-' + cur.arg : '')); toast('Publié pour ' + (r.aud.length ? audName(r.aud) : 'tout le club') + '.', u);
   },
   pubteam: d => { S.me.pubTeam = d.id; store.save(); go('pub'); },

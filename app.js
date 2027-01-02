@@ -65,7 +65,8 @@ function standings(t) {
 const rank = t => { const i = standings(t).findIndex(r => r.us) + 1; return i === 1 ? '1er' : i + 'e'; };
 const attOf = (ev, p) => S.att[ev]?.[p];
 const pending = () => { const r = []; agenda(at(0).slice(0, 10), at(9).slice(0, 10), myTeams()).forEach(e => e.type === 'match' && !e.off && e.m.status === 'prevu' && myKids().filter(k => k.team === e.team && !attOf(e.id, k.id)).forEach(k => r.push({ e, k }))); return r; };
-function notify(txt, to, aud = []) { S.notifs.unshift({ id: uid(), t: nowS(), txt, to, aud }); S.notifs.length = Math.min(S.notifs.length, 80); }
+/* k : envoi sur les téléphones, « urgent », « match » ou « club ». Sans k, la notification reste dans l'app. */
+function notify(txt, to, aud = [], k = '') { S.notifs.unshift({ id: uid(), t: nowS(), txt, to, aud, k, by: Sync.pid() }); S.notifs.length = Math.min(S.notifs.length, 80); }
 const unread = () => S.notifs.filter(n => concerns(n.aud) && !S.me.read[n.id]);
 
 /* ---------- Morceaux d'interface ---------- */
@@ -136,6 +137,7 @@ const P = {
       : `<div class="floor none">${court}<p>${S.teams.length ? 'Pas de match prévu pour le moment.' : 'Le terrain est prêt. Commencez par créer vos équipes.'}</p>${isAdmin() ? '<a class="btn light" href="#admin">Ouvrir l\'espace admin</a>' : ''}</div>`}</section>
     <div class="body">
     ${!Sync.family() && !isStaff() ? `<button class="strip viewas" data-a="role" data-v="${Sync.role()}">${ic('eye')}<span><b>Vue parent</b><small>Touchez pour retrouver vos droits</small></span></button>` : ''}
+    ${Push.strip()}
     ${pin ? `<a class="strip ${pin.urgent ? 'urgent' : ''}" href="#actu-${pin.id}">${ic(pin.urgent ? 'alert' : 'pinned')}<span><b>${esc(pin.title)}</b><small>${ago(pin.date)}</small></span>${ic('next')}</a>` : ''}
     ${todo.length || docs.length ? `<h2>À faire</h2><div class="panel">${todo.map(({ e, k }) => `<div class="todo"><a href="#evt-${e.id}"><b>${esc(e.m.opp)}, ${esc(rel(e.start).toLowerCase())}</b><small>${esc(team(e.team).name)}, ${hm(e.start)}</small></a>${yesNo(e, k)}</div>`).join('')}${docs.map(k => `<a class="line" href="#joueur-${k.id}">${ic('file')}<span><b>Dossier de ${esc(k.first)}</b><small>${esc(missing(k))}</small></span>${ic('next')}</a>`).join('')}</div>` : ''}
     <div class="bento">${tr ? `<a class="tile wide" href="#evt-${tr.id}"><small>Prochain entraînement</small><b>${esc(rel(tr.start))}, ${hm(tr.start)}</b><span>${esc(team(tr.team).name)}<br>${esc(gymName(tr.place))}</span></a>` : ''}
@@ -229,6 +231,7 @@ const P = {
     <h2>${player ? 'Ma fiche' : 'Mes enfants'}${player ? '' : fam ? '<a href="#enfant">Ajouter</a>' : '<a href="#enfants">Modifier</a>'}</h2><div class="panel">${myKids().map(k => `<a class="line" href="#joueur-${k.id}">${jersey(k.num, 'us')}<span><b>${esc(k.first)} ${esc(k.last)}</b><small>${esc(team(k.team).name)}</small></span>${ic('next')}</a>`).join('') || empty('users', 'Vos enfants jouent au club ? Ajoutez-les pour voir leurs matchs en premier.')}</div>
     <h2>Affichage</h2><div class="panel form"><span class="lb">Apparence</span>${seg('mode', m.mode, [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']])}<span class="lb">Taille du texte</span>${seg('size', String(m.size), [['1', 'Normale'], ['1.1', 'Grande'], ['1.22', 'Très grande']])}</div>
     ${fam ? '' : `<h2>Affichage de l'app</h2><div class="panel form">${seg('role', m.role, [[real, 'Vue ' + real], ['parent', 'Vue parent']])}</div>${isStaff() ? `<a class="btn" href="#admin">${ic('gear')}Ouvrir l'espace ${m.role}</a>` : ''}`}
+    ${Push.card()}
     <h2>Mon accès</h2><div class="panel"><div class="line">${ic('shield')}<span><b>Connecté sur cet appareil</b><small id="netstate">${Sync.label()}</small></span></div><button class="line" data-a="leave">${ic('out')}<span><b>Se déconnecter</b><small>Efface les données du club de cet appareil</small></span></button></div>${installCard()}</div>`;
   }
 };
@@ -458,7 +461,10 @@ const A = {
   install: async () => { const e = installer; if (!e) return; installer = null; e.prompt(); await e.userChoice.catch(() => { }); draw(cur.page, cur.arg, true); },
   ics: d => saveFile('rendez-vous.ics', ics([evById(d.id)]), 'text/calendar'),
   icsall: () => { const l = agenda(at(0).slice(0, 10), at(90).slice(0, 10), UI.ag === 'mine' ? focusTeams() : null).filter(e => !e.off); saveFile('agenda-club.ics', ics(l), 'text/calendar'); },
-  leave: async (d, el) => { el.disabled = true; await Sync.leave(); },
+  leave: async (d, el) => { el.disabled = true; await Push.drop(); await Sync.leave(); },
+  push: async (d, el) => { el.disabled = true; await (Push.on() ? Push.disable() : Push.enable()); if (el.isConnected) el.disabled = false; },
+  pushno: () => { S.me.pushNo = true; commit(); toast('Vous pourrez les activer depuis votre profil.'); },
+  pushpref: d => { const l = Push.prefs(); S.me.push = { on: true, prefs: l.includes(d.v) ? l.filter(x => x !== d.v) : [...l, d.v] }; commit(); Push.register().catch(() => toast('Réglage non enregistré. Vérifiez la connexion.')); },
   poster: d => $('#poster').toBlob(b => saveFile('affiche-' + by('matches', d.id).opp.replace(/\W+/g, '-').toLowerCase() + '.png', b), 'image/png')
 };
 document.addEventListener('click', e => {
@@ -510,7 +516,7 @@ async function enterForm(f) {
 
 function start() {
   try { localStorage.removeItem('parquet.v1'); localStorage.removeItem('parquet.sync.v1'); } catch { }
-  S = Sync.on() && store.load() || emptyState(); paint(); route(); Sync.start();
+  S = Sync.on() && store.load() || emptyState(); paint(); route(); Sync.start(); Push.start();
   setInterval(() => { if (cur.page === 'accueil' && !sheetOn && !document.hidden) draw('accueil', '', true); }, 6e4);
   if ('serviceWorker' in navigator && !window.claude && /^https:|localhost/.test(location.href)) {
     const had = !!navigator.serviceWorker.controller;
