@@ -4,7 +4,7 @@
 const Sync = (() => {
   const URL_ = 'https://vuqgzjuavptpatxfpwdi.supabase.co/rest/v1/rpc/parquet_', KEY_ = 'sb_publishable_S9LVWWI59VbhCG5E_i9S-A_Q-TcmVcQ';
   const ESPACE = '7d0c1a52-6f5e-4c1b-9a33-5b2e8c4f1971', LS = 'parquet.sync.v2';
-  const LISTS = ['gyms', 'coaches', 'teams', 'players', 'matches', 'events', 'news', 'docs', 'ads', 'notifs'];
+  const LISTS = ['gyms', 'coaches', 'teams', 'players', 'matches', 'events', 'news', 'docs', 'notifs'];
   let st = null, busy = false, again = false, timer = 0, state = '', gen = 0;
   try { st = JSON.parse(localStorage.getItem(LS)); } catch { }
   const keep = () => { try { st ? localStorage.setItem(LS, JSON.stringify(st)) : localStorage.removeItem(LS); } catch { } };
@@ -41,7 +41,7 @@ const Sync = (() => {
   }
   function tidy() {
     const rk = t => +(/^U(\d+)/.exec(t.name)?.[1] || 50); S.teams.sort((a, b) => rk(a) - rk(b) || a.name.localeCompare(b.name));
-    S.notifs.sort((a, b) => b.t.localeCompare(a.t)); S.ads.sort((a, b) => b.t.localeCompare(a.t));
+    S.notifs.sort((a, b) => b.t.localeCompare(a.t));
   }
   /* Une fiche reçue : on garde ce qui n'est pas encore envoyé d'ici */
   function receive(f) {

@@ -17,7 +17,7 @@ function emptyState() {
   return {
     v: 1, created: at(0),
     club: { name: 'Mon club', short: 'MC', city: '', season: '', theme: 'celtic' },
-    gyms: [], coaches: [], teams: [], players: [], matches: [], events: [], news: [], docs: [], ads: [], notifs: [],
+    gyms: [], coaches: [], teams: [], players: [], matches: [], events: [], news: [], docs: [], notifs: [],
     att: {}, cancelled: {},
     me: { name: '', role: '', kids: [], votes: {}, likes: {}, read: {}, seen: '', filter: '', mode: 'auto', size: 1 }
   };
@@ -83,7 +83,7 @@ function demoState() {
       if (!pts || (pts < 25 && k % 2)) return;
       const past = off < 0, home = k % 2 === 0, hour = ['', '09:30', '10:15', '11:00', '11:45', '13:00', '14:15', '15:30', '16:30', '18:00', '20:30', '20:30'][ti];
       const lag = id === 'u15m' ? 9 : 0; let sf = pts + int(-6, 14) - lag, sa = pts + int(-10, 8); if (sf === sa) sf += 2;
-      S.matches.push({ id: id + 'm' + k, team: id, opp: order[k % 7], home, dt: at(toSat + off, hour), rdv: home ? 45 : 75, place: home ? 'g1' : 'Gymnase municipal, ' + order[k % 7], champ: pts > 40, status: past ? 'final' : 'prevu', sf: past ? sf : 0, sa: past ? sa : 0, q: past ? 4 : 1, log: [], note: '', duties: {}, cars: [] });
+      S.matches.push({ id: id + 'm' + k, team: id, opp: order[k % 7], home, dt: at(toSat + off - (past && toSat === 7 ? 7 : 0), hour), rdv: home ? 45 : 75, place: home ? 'g1' : 'Gymnase municipal, ' + order[k % 7], champ: pts > 40, status: past ? 'final' : 'prevu', sf: past ? sf : 0, sa: past ? sa : 0, q: past ? 4 : 1, log: [], note: '', duties: {}, cars: [] });
     });
   });
 
@@ -100,14 +100,14 @@ function demoState() {
   S.teams.forEach(t => t.slots.forEach((s, i) => { for (let d = -28; d < 0; d++) { const day = addDays(now, d); if (day.getDay() === s.d) fill('t_' + t.id + '_' + ymd(day) + '_' + i, t.id, false); } }));
 
   const next = id => S.matches.find(m => m.team === id && m.status === 'prevu');
-  Object.assign(next('u11f'), { duties: { gouter: 'Sofia Diallo' }, note: 'Maillots blancs. On arrive déjà en tenue, le vestiaire est petit.', cars: [{ id: 'k1', by: 'Sofia Diallo', from: 'Parking du complexe Bialy', seats: 3, taken: ['Marc Petit'] }] });
-  Object.assign(next('u15m'), { duties: { table: 'Marc Petit', chrono: 'Aïcha Benali' }, home: false, place: 'Gymnase municipal, ' + next('u15m').opp, rdv: 75, note: 'Départ groupé à l\'heure pile. Pensez à la licence.', cars: [{ id: 'k2', by: 'Aïcha Benali', from: 'Mairie de La Riche', seats: 4, taken: ['Marc Petit', 'Julie Roux'] }] });
+  Object.assign(next('u11f'), { note: 'Maillots blancs. On arrive déjà en tenue, le vestiaire est petit.' });
+  Object.assign(next('u15m'), { home: false, place: 'Gymnase municipal, ' + next('u15m').opp, rdv: 75, note: 'Départ groupé à l\'heure pile. Pensez à la licence.' });
 
   S.events = [
     { id: 'e1', kind: 'stage', title: 'Stage d\'hiver, adresse et jeu rapide', start: at(37, '09:00'), end: at(40, '17:00'), place: 'g1', price: 75, cap: 24, ages: 'U9 à U13', desc: 'Quatre jours de basket encadrés par Inès et Léa. Repas du midi à apporter, goûter offert. Apporter deux paires de chaussures.', program: ['9 h : accueil et échauffement', '10 h : ateliers adresse par niveau', '14 h : matchs à thème', '16 h 30 : goûter et fin de journée'], regs: Array.from({ length: 17 }, (_, i) => 'x' + i), needs: [] },
     { id: 'e2', kind: 'stage', title: 'Stage meneurs et intérieurs', start: at(44, '10:00'), end: at(45, '16:30'), place: 'g1', price: 40, cap: 16, ages: 'U15 et U18', desc: 'Deux jours pour travailler son poste avec Karim et Thomas : lecture du pick and roll, appuis dos au panier, tirs sous fatigue.', program: ['Jour 1 : fondamentaux du poste', 'Jour 2 : situations de match et tournoi 3 contre 3'], regs: Array.from({ length: 14 }, (_, i) => 'y' + i), needs: [] },
-    { id: 'e3', kind: 'event', title: 'Galette du club', start: at(15, '18:30'), end: at(15, '21:00'), place: 'g1', price: 0, cap: 120, ages: 'Toutes les familles', desc: 'On partage la galette après les matchs du samedi. Chaque famille apporte une boisson. Concours de lancers francs parents contre enfants.', program: [], regs: Array.from({ length: 46 }, (_, i) => 'z' + i), needs: [{ t: 'Installer les tables (17 h 30)', max: 4, who: ['Marc Petit', 'Julie Roux'] }, { t: 'Tenir la buvette', max: 3, who: ['Sofia Diallo'] }, { t: 'Ranger la salle', max: 5, who: [] }] },
-    { id: 'e4', kind: 'event', title: 'Tournoi 3 contre 3 des familles', start: at(71, '10:00'), end: at(71, '17:00'), place: 'g1', price: 5, cap: 64, ages: 'Dès 7 ans', desc: 'Une équipe, c\'est un parent, un enfant et un invité. Lots pour tout le monde, barbecue le midi.', program: [], regs: Array.from({ length: 21 }, (_, i) => 'w' + i), needs: [{ t: 'Arbitrer un terrain', max: 4, who: ['Thomas Rey'] }, { t: 'Barbecue', max: 3, who: [] }] }
+    { id: 'e3', kind: 'event', title: 'Galette du club', start: at(15, '18:30'), end: at(15, '21:00'), place: 'g1', price: 0, cap: 120, ages: 'Toutes les familles', desc: 'On partage la galette après les matchs du samedi. Chaque famille apporte une boisson. Concours de lancers francs parents contre enfants.', program: [], regs: Array.from({ length: 46 }, (_, i) => 'z' + i), needs: [] },
+    { id: 'e4', kind: 'event', title: 'Tournoi 3 contre 3 des familles', start: at(71, '10:00'), end: at(71, '17:00'), place: 'g1', price: 5, cap: 64, ages: 'Dès 7 ans', desc: 'Une équipe, c\'est un parent, un enfant et un invité. Lots pour tout le monde, barbecue le midi.', program: [], regs: Array.from({ length: 21 }, (_, i) => 'w' + i), needs: [] }
   ];
   S.news = [
     { id: 'n1', title: 'Samedi, venez un peu plus tôt', body: 'Les matchs s\'enchaînent toute la journée au complexe Bialy. Merci d\'arriver en avance et de garder les deux paires de chaussures dans le sac.', tag: 'Info pratique', aud: [], pin: true, urgent: true, date: at(0, '08:40'), author: 'Bureau du club', likes: 6 },
@@ -120,11 +120,6 @@ function demoState() {
     { id: 'd1', title: 'Règles de vie du club', body: 'Arriver cinq minutes avant la séance.\nPrévenir de toute absence depuis l\'agenda.\nRespecter l\'arbitre, l\'adversaire et le matériel.\nLes parents restent en tribune pendant les matchs.', url: '' },
     { id: 'd2', title: 'Que mettre dans le sac ?', body: 'Chaussures propres réservées à la salle, gourde marquée au nom de l\'enfant, tenue de rechange, serviette.\nLes soirs de match : maillot du club et sweat.', url: '' },
     { id: 'd3', title: 'Lire un classement', body: 'Une victoire rapporte 2 points, une défaite 1 point, un forfait 0 point.\nÀ égalité, on regarde d\'abord les matchs entre les équipes concernées. L\'app classe à la différence de points : le classement officiel de la fédération fait foi.', url: '' }
-  ];
-  S.ads = [
-    { id: 'a1', kind: 'don', title: 'Chaussures de salle', size: '34', price: '', by: 'Julie Roux', pid: 'demo', ok: true, inter: [], t: at(-1, '10:00'), txt: 'Portées une demi-saison, semelles en bon état.' },
-    { id: 'a2', kind: 'vente', title: 'Sweat du club', size: '12 ans', price: '15', by: 'Marc Petit', pid: 'demo', ok: true, inter: [], t: at(-4, '18:30'), txt: 'Ancien modèle, comme neuf.' },
-    { id: 'a3', kind: 'cherche', title: 'Short vert', size: '10 ans', price: '', by: 'Sofia Diallo', pid: 'demo', ok: false, inter: [], t: at(-6, '09:30'), txt: 'Pour dépanner jusqu\'à la prochaine commande.' }
   ];
   S.notifs = [
     { id: 'o1', t: at(0, '08:40'), txt: 'Info urgente : samedi, venez un peu plus tôt', to: 'actu-n1', aud: [] },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Celtic La Riche Basket, maquette de test</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Application mobile pour un club de basket : agenda des entraînements et matchs, présences, équipes, coachs, classements, stages, événements et entraide pour les familles, avec un espace coach et admin protégé pour publier les infos et marquer les scores en direct. Accueil en forme de terrain de basket vu de dessus.">
+<meta name="claude:search" content="Application mobile pour un club de basket : agenda des entraînements et matchs, présences, équipes, coachs, classements, stages, événements pour les familles, avec un espace coach et admin protégé pour publier les infos et marquer les scores en direct. Accueil en forme de terrain de basket vu de dessus.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://vuqgzjuavptpatxfpwdi.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -15,9 +15,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" as="image" href="icons/club.png">
+<link rel="preload" as="font" type="font/woff2" href="sofia-xc.woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sstage">
+<svg class="sfloor" viewBox="0 0 400 800"><path class="sline" d="M-40 742C60 640 340 640 440 742"/><path class="spaint" d="M150 690h100l26 110H124z"/></svg>
+<div class="sboard"><img src="icons/club.png" alt="" width="190" height="196"></div>
+<div class="sx"><div class="sy"><i class="sball"></i></div></div>
+<svg class="snet" viewBox="0 0 100 90"><path d="M4 8 24 84M22 8 36 86M41 8 46 87M59 8 54 87M78 8 64 86M96 8 76 84M4 8 46 87M22 8 64 86M41 8 76 84M96 8 54 87M78 8 36 86M59 8 24 84"/></svg>
+<i class="srim"></i><b class="splus">+3</b>
+</div></div>
+<script src="splash.js"></script>
 <main id="page" tabindex="-1"></main>
 <nav id="tabs" aria-label="Navigation principale"></nav>
 <div id="scrim" data-a="close" hidden></div>

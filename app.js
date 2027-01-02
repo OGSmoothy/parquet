@@ -120,14 +120,14 @@ const P = {
     const teams = focusTeams(), today = at(0).slice(0, 10);
     const list = agenda(today, at(45).slice(0, 10), isStaff() && !teams.length ? null : teams).filter(e => e.end >= nowS() || e.m?.status === 'live');
     const live = S.matches.find(m => m.status === 'live' && (isStaff() || myTeams().includes(m.team)));
-    const nx = live ? matchEv(live) : list.find(e => e.type === 'match' && !e.off);
+    const nx = live ? matchEv(live) : list.find(e => e.type === 'match' && !e.off && e.m.status !== 'final');
     const tr = list.find(e => e.type === 'train' && !e.off), todo = pending().filter(x => x.e.id !== nx?.id && teams.includes(x.e.team));
     const docs = myKids().filter(k => teams.includes(k.team) && Object.values(k.doc).some(v => !v)), un = unread().length;
     const pin = visNews().find(n => n.pin), res = S.matches.filter(m => m.status === 'final' && (teams.includes(m.team) || !teams.length)).sort((a, b) => b.dt.localeCompare(a.dt)).slice(0, 6);
     const stage = S.events.filter(e => e.end >= nowS()).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 2);
     const ks = nx ? myKids().filter(k => k.team === nx.team) : [], m = nx?.m;
     const n = nx ? dayDiff(nx.start) : 0;
-    return `<section class="hero"><header class="top">${crest('', true)}<h1>${esc(S.club.name)}</h1><div class="right"><a class="round" href="#recherche" aria-label="Rechercher">${ic('search')}</a><a class="round" href="#notifs" aria-label="Notifications${un ? ', ' + un + ' non lues' : ''}">${ic('bell')}${un ? `<em>${un}</em>` : ''}</a><a class="round" href="#profil" aria-label="Mon profil">${ic('user')}</a></div></header>
+    return `<section class="hero"><header class="top">${crest('', true)}<h1>${esc(S.club.name)}</h1><div class="right"><a class="round" href="#recherche" aria-label="Rechercher">${ic('search')}</a><a class="round" href="#notifs" aria-label="Notifications${un ? ', ' + un + ' non lues' : ''}">${ic('bell')}${un ? `<em>${un}</em>` : ''}</a>${isStaff() ? `<a class="round" href="#profil" aria-label="Mon profil">${ic('user')}</a>` : ''}</div></header>
     ${kidChips()}
     ${nx ? `<div class="floor">${court}<a class="duel" href="#evt-${nx.id}"><span class="side">${crest('', true)}<b>${esc(team(nx.team).name)}</b></span>
       <span class="mid">${m.status === 'live' ? `<b class="big">${m.sf}-${m.sa}</b><small>${m.q > 4 ? 'Prolongation' : 'Quart-temps ' + m.q}</small>` : `<b class="big">${n === 0 ? hm(nx.start) : n === 1 ? 'Demain' : n + ' j'}</b><small>${n === 0 ? 'aujourd\'hui' : n === 1 ? hm(nx.start) : 'avant le match'}</small>`}</span>
@@ -200,19 +200,6 @@ const P = {
     return topbar('Vie du club', staff ? `<a class="round hot" href="#creer" aria-label="Publier">${ic('plus')}</a>` : '', false) + `<div class="body">${seg('club', t, [['actus', 'Actus'], ['stages', 'Stages et fêtes'], ['infos', 'Infos']])}${c}</div>`;
   },
 
-  entraide() {
-    const mine = isStaff() ? S.teams.map(t => t.id) : myTeams(), ms = S.matches.filter(m => m.status === 'prevu' && m.dt >= nowS() && dayDiff(m.dt) < 15 && mine.includes(m.team)).sort((a, b) => a.dt.localeCompare(b.dt));
-    const need = [...ms.map(m => [m, Object.keys(DUTY).filter(k => !m.duties[k])]).filter(x => x[1].length).map(([m, l]) => `<a class="line" href="#evt-${m.id}"><span class="disc">${l.length}</span><span><b>${esc(team(m.team).name)}, ${esc(rel(m.dt).toLowerCase())}</b><small>${esc(l.map(k => DUTY[k][1]).join(', '))}</small></span>${ic('next')}</a>`),
-      ...S.events.filter(e => e.end >= nowS()).flatMap(e => e.needs.filter(n => n.who.length < n.max).map(n => `<a class="line" href="#evt-${e.id}"><span class="disc">${n.max - n.who.length}</span><span><b>${esc(n.t)}</b><small>${esc(e.title)}</small></span>${ic('next')}</a>`))];
-    const ads = S.ads.filter(a => a.ok || a.pid === Sync.pid() || isStaff()).sort((a, b) => a.ok - b.ok);
-    return topbar('Entraide', `<a class="round hot" href="#f-annonce" aria-label="Déposer une annonce">${ic('plus')}</a>`, isStaff()) + `<div class="body">
-    <h2>Coups de main</h2><div class="panel">${need.join('') || empty('hand', 'Tout est couvert. Merci à tous.')}</div>
-    <h2>Covoiturage</h2><div class="panel">${ms.map(m => { const free = m.cars.reduce((n, c) => n + c.seats - c.taken.length, 0); return `<a class="line" href="#evt-${m.id}">${ic('car')}<span><b>${esc(matchEv(m).title)}</b><small>${esc(rel(m.dt))}, ${free ? plur(free, 'place libre', 'places libres') : 'aucune place proposée'}</small></span>${ic('next')}</a>`; }).join('') || empty('car', 'Aucun match dans les deux semaines.')}</div>
-    <h2>Petites annonces<a href="#f-annonce">Déposer</a></h2><div class="ads">${ads.map(a => { const own = a.pid === Sync.pid(), me = a.inter.includes(S.me.name); return `<article><div class="meta"><span class="k">${{ don: 'À donner', vente: 'À vendre', cherche: 'Recherche' }[a.kind] || ''}</span>${a.ok ? `<time>${ago(a.t)}</time>` : '<span class="tagx todo">En attente du club</span>'}</div><h3>${esc(a.title)}</h3><p>${a.size ? 'Taille ' + esc(a.size) : ''}${a.price ? (a.size ? ', ' : '') + esc(a.price) + ' €' : ''}</p><p>${esc(a.txt)}</p>${(own || isStaff()) && a.inter.length ? `<p class="hint">Intéressés : ${esc(a.inter.join(', '))}</p>` : ''}
-      <footer><span>${esc(a.by)}</span><span class="two">${!a.ok && isStaff() ? `<button class="mini on" data-a="adok" data-id="${a.id}">Valider</button>` : ''}${own || isStaff() ? `<button class="mini" data-a="addel" data-id="${a.id}">Retirer</button>` : `<button class="mini ${me ? '' : 'on'}" data-a="adask" data-id="${a.id}">${me ? 'Annuler' : 'Ça m\'intéresse'}</button>`}</span></footer></article>`; }).join('') || empty('tag', 'Aucune annonce. Les chaussures trop petites ont sûrement leur prochain pied.')}</div>
-    <p class="hint">Le club relit chaque annonce avant de la publier. L'échange se fait au gymnase.</p></div>`;
-  },
-
   entree(k) {
     const kid = k === 'joueur' ? 'Votre' : 'Son', f = (n, l, t, x = '') => `<div class="fld"><label for="e_${n}">${l}</label><input id="e_${n}" name="${n}" type="${t}" required ${x}></div>`;
     const head = (t, d) => `<section class="hero gate small">${court}<header class="top"><button class="round" data-a="back" aria-label="Retour">${ic('back')}</button><h1>${t}</h1></header><p>${d}</p></section>`;
@@ -238,7 +225,7 @@ const P = {
 
   profil() {
     const m = S.me, real = Sync.role(), fam = Sync.family(), player = real === 'joueur';
-    return topbar('Mon profil') + `<div class="body"><div class="idcard"><span class="disc xl">${esc(m.name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</span><div><h2 class="st">${esc(m.name)}</h2><p>${ROLE[real]}</p></div></div>
+    return topbar('Mon profil', '', isStaff()) + `<div class="body"><div class="idcard"><span class="disc xl">${esc(m.name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</span><div><h2 class="st">${esc(m.name)}</h2><p>${ROLE[real]}</p></div></div>
     <h2>${player ? 'Ma fiche' : 'Mes enfants'}${player ? '' : fam ? '<a href="#enfant">Ajouter</a>' : '<a href="#enfants">Modifier</a>'}</h2><div class="panel">${myKids().map(k => `<a class="line" href="#joueur-${k.id}">${jersey(k.num, 'us')}<span><b>${esc(k.first)} ${esc(k.last)}</b><small>${esc(team(k.team).name)}</small></span>${ic('next')}</a>`).join('') || empty('users', 'Vos enfants jouent au club ? Ajoutez-les pour voir leurs matchs en premier.')}</div>
     <h2>Affichage</h2><div class="panel form"><span class="lb">Apparence</span>${seg('mode', m.mode, [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']])}<span class="lb">Taille du texte</span>${seg('size', String(m.size), [['1', 'Normale'], ['1.1', 'Grande'], ['1.22', 'Très grande']])}</div>
     ${fam ? '' : `<h2>Affichage de l'app</h2><div class="panel form">${seg('role', m.role, [[real, 'Vue ' + real], ['parent', 'Vue parent']])}</div>${isStaff() ? `<a class="btn" href="#admin">${ic('gear')}Ouvrir l'espace ${m.role}</a>` : ''}`}
@@ -246,7 +233,6 @@ const P = {
   }
 };
 const ROLE = { parent: 'Parent', joueur: 'Licencié', coach: 'Coach', admin: 'Admin' };
-const DUTY = { gouter: ['cookie', 'Goûter'], table: ['table', 'Table de marque'], chrono: ['timer', 'Chronomètre'], maillots: ['wash', 'Lavage des maillots'] };
 const DOCN = { licence: 'licence signée', sante: 'questionnaire de santé', image: 'autorisation photo', cotis: 'cotisation' };
 const missing = p => 'Il manque : ' + Object.keys(DOCN).filter(k => !p.doc[k]).map(k => DOCN[k]).join(', ');
 const coachRow = c => `<a class="line" href="#coach-${c.id}"><span class="disc">${esc(c.name.split(' ').map(x => x[0]).join('').slice(0, 2))}</span><span><b>${esc(c.name)}</b><small>${esc(S.teams.filter(t => t.coaches.includes(c.id)).map(t => t.name).join(', ') || c.role)}</small></span>${ic('next')}</a>`;
@@ -271,8 +257,6 @@ const H = {
     <div class="acts"><a class="btn soft" target="_blank" rel="noopener" href="${mapUrl(gymAddr(e.place))}">${ic('pin')}Itinéraire</a><button class="btn soft" data-a="ics" data-id="${id}">${ic('cal')}Calendrier</button>${m ? `<a class="btn soft" href="#affiche-${id}">${ic('image')}Affiche</a>` : ''}</div>
     ${m?.note ? `<div class="note"><b>Le mot du coach</b><p>${esc(m.note)}</p></div>` : ''}
     ${!past && !e.off && m?.status !== 'final' && kids.length ? `<h3>Votre réponse</h3>${kids.map(k => yesNo(e, k)).join('')}` : ''}
-    ${m && m.status === 'prevu' ? `<h3>Coups de main</h3><div class="duties">${Object.entries(DUTY).map(([k, [i, l]]) => { const w = m.duties[k]; return `<button data-a="duty" data-id="${id}" data-k="${k}" class="${w ? 'taken' : ''}" ${w && w !== S.me.name && !staff ? 'disabled' : ''}>${ic(i)}<b>${l}</b><small>${w ? esc(w === S.me.name ? 'C\'est vous' : w) : 'Je m\'en occupe'}</small></button>`; }).join('')}</div>
-      <h3>Covoiturage<a href="#f-covoit~${id}">Proposer des places</a></h3><div class="panel flat">${m.cars.map(c => { const left = c.seats - c.taken.length, me = c.taken.includes(S.me.name); return `<div class="line">${ic('car')}<span><b>${esc(c.by)}</b><small>${esc(c.from)}, ${left > 0 ? plur(left, 'place') : 'complet'}</small></span>${c.by === S.me.name || staff ? `<button class="mini" data-a="cardel" data-id="${id}" data-c="${c.id}">Retirer</button>` : me || left > 0 ? `<button class="mini ${me ? '' : 'on'}" data-a="car" data-id="${id}" data-c="${c.id}">${me ? 'Annuler' : 'Réserver'}</button>` : ''}</div>`; }).join('') || '<p class="hint">Personne pour l\'instant.</p>'}</div>` : ''}
     <h3>${staff ? (past ? 'Faire l\'appel' : 'Présences') : 'L\'équipe'}<span>${yes} ${yes > 1 ? 'présents' : 'présent'}${ps.length ? ' sur ' + ps.length : ''}</span></h3>${ps.length ? `<div class="gauge big"><i style="width:${Math.min(100, yes / ps.length * 100)}%"></i></div>` : ''}
     ${staff ? `<div class="roll">${ps.map(p => `<div><b class="n">${esc(p.num)}</b><span>${esc(pname(p))}</span><div>${[['in', 'Présent', 'check'], ['late', 'Retard', 'clock'], ['out', 'Absent', 'x']].map(([v, l, i]) => `<button data-a="att" data-ev="${id}" data-p="${p.id}" data-v="${v}" class="${v}" aria-pressed="${a[p.id] === v}" aria-label="${esc(p.first)} : ${l}">${ic(i)}</button>`).join('')}</div></div>`).join('')}</div><button class="btn soft" data-a="allin" data-id="${id}">${ic('check')}Tous les autres sont présents</button>` : ''}
     ${staff ? `<h3>Gérer</h3><div class="acts">${m && m.status !== 'annule' ? `<a class="btn" href="#marque-${id}">${ic('play')}${m.status === 'final' ? 'Corriger le score' : 'Marquer le score'}</a><a class="btn soft" href="#f-match~${id}">${ic('edit')}Modifier</a>` : ''}${e.off ? `<button class="btn soft" data-a="restore" data-id="${id}">${ic('undo')}Rétablir</button>` : m?.status === 'final' ? '' : `<a class="btn soft" href="#f-annuler~${id}">${ic('ban')}Annuler</a>`}</div>` : ''}`;
@@ -305,13 +289,12 @@ function campSheet(e) {
   ${e.program.length ? `<h3>Programme</h3><ul class="prog">${e.program.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   ${past ? '' : `<h3>Inscription<span>${e.cap ? `${e.regs.length} sur ${e.cap}` : plur(e.regs.length, 'inscrit')}</span></h3>${e.cap ? `<div class="gauge big"><i style="width:${Math.min(100, e.regs.length / e.cap * 100)}%"></i></div>` : ''}
   ${(stage ? kids.map(k => [k.id, k.first]) : [[Sync.pid(), S.me.role === 'joueur' ? 'Moi' : 'Ma famille']]).map(([id, n]) => { const on = e.regs.includes(id); return `<button class="reg" data-a="reg" data-id="${e.id}" data-p="${id}" aria-pressed="${on}" ${!on && left <= 0 ? 'disabled' : ''}><span>${esc(n)}</span><b>${on ? ic('check') + 'Inscrit, annuler ?' : left > 0 ? 'Inscrire' : 'Complet'}</b></button>`; }).join('') || '<p class="hint">Choisissez vos enfants dans votre profil pour les inscrire.</p>'}${stage && +e.price ? '<p class="hint">Le règlement se fait auprès du club. Rien n\'est débité ici.</p>' : ''}`}
-  ${e.needs.length && !past ? `<h3>On a besoin de vous</h3><div class="panel flat">${e.needs.map((n, i) => { const me = n.who.includes(S.me.name); return `<div class="line"><span><b>${esc(n.t)}</b><small>${n.who.length} sur ${n.max}${n.who.length ? ' : ' + esc(n.who.join(', ')) : ''}</small></span>${me || n.who.length < n.max ? `<button class="mini ${me ? '' : 'on'}" data-a="need" data-id="${e.id}" data-v="${i}">${me ? 'Annuler' : 'J\'aide'}</button>` : ic('check', 'okc')}</div>`; }).join('')}</div>` : ''}
   <div class="acts"><button class="btn soft" data-a="ics" data-id="${e.id}">${ic('cal')}Calendrier</button><a class="btn soft" target="_blank" rel="noopener" href="${mapUrl(gymAddr(e.place))}">${ic('pin')}Itinéraire</a>${isStaff() ? `<a class="btn soft" href="#f-evenement~${e.id}">${ic('edit')}Modifier</a>` : ''}</div>${isStaff() && names.length ? `<h3>Inscrits parmi vos licenciés</h3><p>${names.map(p => esc(pname(p))).join(', ')}</p>` : ''}`;
 }
 
 /* ---------- Navigation : chaque écran a son adresse, le bouton retour du téléphone fonctionne ---------- */
-const TABS = () => [['accueil', 'home', 'Accueil'], ['agenda', 'cal', 'Agenda'], ['equipes', 'team', 'Équipes'], ['club', 'club', 'Club'], isStaff() ? ['admin', 'gear', 'Gérer'] : ['entraide', 'hand', 'Entraide']];
-const UP = { equipe: 'equipes', entraide: 'admin', entree: 'entree', installer: 'entree', notifs: 'accueil', recherche: 'accueil', profil: 'accueil', admin: 'accueil', gestion: 'admin', marque: 'agenda' };
+const TABS = () => [['accueil', 'home', 'Accueil'], ['agenda', 'cal', 'Agenda'], ['equipes', 'team', 'Équipes'], ['club', 'club', 'Club'], isStaff() ? ['admin', 'gear', 'Gérer'] : ['profil', 'user', 'Profil']];
+const UP = { equipe: 'equipes', entree: 'entree', installer: 'entree', notifs: 'accueil', recherche: 'accueil', profil: 'accueil', admin: 'accueil', gestion: 'admin', marque: 'agenda' };
 let cur = { page: '', arg: '' }, sheetAt = '', hops = 0, lastFocus = null; const scrolls = {};
 function parse() { const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('-'); return i < 0 ? [h, ''] : [h.slice(0, i), h.slice(i + 1)]; }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
@@ -325,7 +308,6 @@ function route() {
     const fresh = sheetAt !== n + a; sheetAt = n + a; openSheet(n, a, fresh); return;
   }
   closeSheet(); if (n === 'gestion') UI.acces = null;
-  if (n === 'entraide' && isStaff()) UP.entraide = 'admin';
   if (!P[n] || ((n === 'admin' || n === 'gestion' || n === 'marque') && !isStaff())) { n = 'accueil'; a = ''; }
   draw(n, a);
 }
@@ -340,8 +322,7 @@ function draw(n, a, keep) {
 function tabs() {
   const gate = !Sync.on(); document.body.classList.toggle('gated', gate); if (gate) { $('#tabs').innerHTML = ''; return; }
   let on = cur.page; while (!TABS().some(t => t[0] === on)) on = UP[on] || 'accueil';
-  const un = isAdmin() || isStaff() ? S.ads.some(a => !a.ok) : false;
-  $('#tabs').innerHTML = TABS().map(([h, i, l]) => `<a href="#${h}" ${on === h ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${h === 'admin' && un ? '<em></em>' : ''}</a>`).join('');
+  $('#tabs').innerHTML = TABS().map(([h, i, l]) => `<a href="#${h}" ${on === h ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('');
 }
 function openSheet(n, a, fresh) {
   const s = $('#sheet'), y = s.querySelector('.inner')?.scrollTop || 0;
@@ -423,14 +404,7 @@ const A = {
   allin: d => { const e = evById(d.id), o = S.att[d.id] ??= {}; roster(e.team).forEach(p => o[p.id] ??= 'in'); commit(); },
   like: d => { const n = by('news', d.id), on = S.me.likes[d.id]; n.likes += on ? -1 : 1; S.me.likes[d.id] = !on; commit(); },
   vote: d => { const n = by('news', d.id), o = S.me.votes[d.id], v = +d.v; if (o === v) return; if (o != null) n.poll.opts[o].n--; n.poll.opts[v].n++; S.me.votes[d.id] = v; commit(); },
-  duty: d => { const m = by('matches', d.id), w = m.duties[d.k]; if (w) delete m.duties[d.k]; else m.duties[d.k] = S.me.name; commit(); toast(w ? 'La place est de nouveau libre.' : 'Merci, c\'est noté.'); },
-  car: d => { const c = by('matches', d.id).cars.find(x => x.id === d.c), i = c.taken.indexOf(S.me.name); i < 0 ? c.taken.push(S.me.name) : c.taken.splice(i, 1); commit(); toast(i < 0 ? 'Place réservée avec ' + c.by + '.' : 'Réservation annulée.'); },
-  cardel: d => { const u = snap(), m = by('matches', d.id); m.cars = m.cars.filter(c => c.id !== d.c); commit(); toast('Covoiturage retiré.', u); },
   reg: d => { const e = by('events', d.id), i = e.regs.indexOf(d.p); i < 0 ? e.regs.push(d.p) : e.regs.splice(i, 1); commit(); toast(i < 0 ? 'Inscription enregistrée.' : 'Inscription annulée.'); },
-  need: d => { const w = by('events', d.id).needs[+d.v].who, i = w.indexOf(S.me.name); i < 0 ? w.push(S.me.name) : w.splice(i, 1); commit(); },
-  addel: d => { const u = snap(); S.ads = S.ads.filter(a => a.id !== d.id); commit(); toast('Annonce retirée.', u); },
-  adask: d => { const l = by('ads', d.id).inter, i = l.indexOf(S.me.name); i < 0 ? l.push(S.me.name) : l.splice(i, 1); commit(); toast(i < 0 ? 'La personne voit votre nom. Retrouvez-vous au gymnase.' : 'Votre nom est retiré.'); },
-  adok: d => { const a = by('ads', d.id); a.ok = true; commit(); toast('Annonce publiée.'); },
   ics: d => saveFile('rendez-vous.ics', ics([evById(d.id)]), 'text/calendar'),
   icsall: () => { const l = agenda(at(0).slice(0, 10), at(90).slice(0, 10), UI.ag === 'mine' ? focusTeams() : null).filter(e => !e.off); saveFile('agenda-club.ics', ics(l), 'text/calendar'); },
   leave: async (d, el) => { el.disabled = true; await Sync.leave(); },
