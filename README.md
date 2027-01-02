@@ -22,7 +22,7 @@ Avant d'y mettre de vrais licenciés : projet Supabase au nom du club, accord du
 `supabase.sql` : quatre tables `parquet_*`, accessibles uniquement par des fonctions. Pour changer de projet, exécuter ce fichier puis modifier l'adresse et la clé publique en haut de `sync.js`.
 
 ## Fichiers
-`index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `sync.js` (accès et synchronisation), `splash.js` (animation de démarrage), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
+`index.html`, `styles.css`, `data.js` (exemple), `app.js` (parents), `admin.js` (coachs et admins), `publier.js` (modèles et suggestions d'actus), `sync.js` (accès et synchronisation), `splash.js` (animation de démarrage), `icons.js` (Lucide, licence ISC), polices Sofia Sans (licence OFL), `sw.js` (hors-ligne).
 
 Test local : `python3 -m http.server 8000`.
 

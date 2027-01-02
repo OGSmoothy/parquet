@@ -106,11 +106,11 @@ function newsItem(n, full) {
     const tot = n.poll.opts.reduce((a, o) => a + o.n, 0) || 1;
     poll = `<div class="poll">${n.poll.opts.map((o, i) => voted != null || n.closed ? `<button class="bar" data-a="vote" data-id="${n.id}" data-v="${i}" aria-pressed="${voted === i}"><i style="width:${Math.round(o.n / tot * 100)}%"></i><span>${esc(o.t)}</span><b>${Math.round(o.n / tot * 100)} %</b></button>` : `<button class="bar" data-a="vote" data-id="${n.id}" data-v="${i}"><span>${esc(o.t)}</span></button>`).join('')}<small>${plur(n.poll.opts.reduce((a, o) => a + o.n, 0), 'vote')}${voted != null ? ', touchez une autre réponse pour changer' : ''}</small></div>`;
   }
-  return `<article class="news ${n.urgent ? 'urgent' : ''}"><div class="meta"><span>${n.pin ? ic('pinned') : ''}${esc(n.tag || 'Actu')}</span><time>${ago(n.date)}</time></div>
+  return `<article class="news ${n.urgent ? 'urgent' : ''}"><div class="meta"><span>${pinned(n) ? ic('pinned') : ''}${esc(n.tag || 'Actu')}</span><time>${ago(n.date)}</time></div>
   <h3>${full ? esc(n.title) : `<a href="#actu-${n.id}">${esc(n.title)}</a>`}</h3><p>${esc(full || n.body.length < 190 ? n.body : n.body.slice(0, 170).replace(/\s\S*$/, '') + '…')}</p>${poll}
   <footer><span>${esc(n.author)}${n.aud.length ? ', pour ' + esc(audName(n.aud)) : ''}</span><button class="like" data-a="like" data-id="${n.id}" aria-pressed="${!!liked}" aria-label="J'aime">${ic('heart')}${n.likes}</button></footer></article>`;
 }
-const visNews = () => S.news.filter(n => concerns(n.aud)).sort((a, b) => b.pin - a.pin || b.date.localeCompare(a.date));
+const visNews = () => S.news.filter(n => concerns(n.aud)).sort((a, b) => !!pinned(b) - !!pinned(a) || b.date.localeCompare(a.date));
 const evCard = e => { const left = e.cap ? e.cap - e.regs.length : null, mine = e.regs.some(r => S.me.kids.includes(r) || r === Sync.pid()); return `<a class="camp ${e.kind}" href="#evt-${e.id}"><span class="date"><b>${+e.start.slice(8, 10)}</b>${esc(fmt({ month: 'short' })(e.start))}</span><span class="what"><b>${esc(e.title)}</b><small>${esc(e.ages)}${+e.price ? ', ' + esc(e.price) + ' €' : ', gratuit'}</small>${e.cap ? `<span class="gauge"><i style="width:${Math.min(100, e.regs.length / e.cap * 100)}%"></i></span><small>${mine ? 'Vous êtes inscrits' : left > 0 ? plur(left, 'place') + ' restante' + (left > 1 ? 's' : '') : 'Complet'}</small>` : ''}</span></a>`; };
 
 /* ---------- Pages ---------- */
@@ -123,7 +123,7 @@ const P = {
     const nx = live ? matchEv(live) : list.find(e => e.type === 'match' && !e.off && e.m.status !== 'final');
     const tr = list.find(e => e.type === 'train' && !e.off), todo = pending().filter(x => x.e.id !== nx?.id && teams.includes(x.e.team));
     const docs = myKids().filter(k => teams.includes(k.team) && Object.values(k.doc).some(v => !v)), un = unread().length;
-    const pin = visNews().find(n => n.pin), res = S.matches.filter(m => m.status === 'final' && (teams.includes(m.team) || !teams.length)).sort((a, b) => b.dt.localeCompare(a.dt)).slice(0, 6);
+    const pin = visNews().find(pinned), res = S.matches.filter(m => m.status === 'final' && (teams.includes(m.team) || !teams.length)).sort((a, b) => b.dt.localeCompare(a.dt)).slice(0, 6);
     const stage = S.events.filter(e => e.end >= nowS()).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 2);
     const ks = nx ? myKids().filter(k => k.team === nx.team) : [], m = nx?.m;
     const n = nx ? dayDiff(nx.start) : 0;
@@ -186,12 +186,12 @@ const P = {
         ${last.length ? `<h2>Points marqués et encaissés</h2><div class="panel bars">${last.map(m => `<a href="#evt-${m.id}"><small>${esc(m.opp)}</small><span><i class="f" style="width:${m.sf / mx * 82}%"></i><b>${m.sf}</b></span><span><i style="width:${m.sa / mx * 82}%"></i><b>${m.sa}</b></span></a>`).join('')}</div>` : ''}` : empty('trophy', 'Pas de classement pour cette équipe.', isAdmin() ? `<a class="btn" href="#f-classement~${id}">Ajouter les équipes de la poule</a>` : '');
     }
     return `<section class="hero slim">${court}${topbar(t.name, isAdmin() ? `<a class="round" href="#f-equipe~${id}" aria-label="Modifier l'équipe">${ic('edit')}</a>` : '')}<p class="lvl">${esc(t.level)}</p><div class="trio"><span><b class="big">${t.table.length && fin.length ? rank(t) : '–'}</b>classement</span><span><b class="big">${w}</b>${w > 1 ? 'victoires' : 'victoire'}</span><span><b class="big">${fin.length - w}</b>${fin.length - w > 1 ? 'défaites' : 'défaite'}</span></div></section>
-    <div class="body">${seg('ttab:' + id, tab, [['effectif', 'Effectif'], ['matchs', 'Matchs'], ['classement', 'Classement']])}${c}${isStaff() ? `<a class="btn soft" href="#f-actu~~${id}">${ic('club')}Publier pour l\'équipe</a>` : ''}</div>`;
+    <div class="body">${seg('ttab:' + id, tab, [['effectif', 'Effectif'], ['matchs', 'Matchs'], ['classement', 'Classement']])}${c}${isStaff() ? `<button class="btn soft" data-a="pubteam" data-id="${id}">${ic('club')}Publier pour l\'équipe</button>` : ''}</div>`;
   },
 
   club() {
     const t = UI.club, staff = isStaff(); let c;
-    if (t === 'actus') c = `<h2 class="sr">Actus</h2><div class="feed">${visNews().map(n => newsItem(n)).join('') || empty('club', 'Pas encore d\'actu.', staff ? '<a class="btn" href="#f-actu">Publier la première</a>' : '')}</div>`;
+    if (t === 'actus') c = `<h2 class="sr">Actus</h2><div class="feed">${visNews().map(n => newsItem(n)).join('') || empty('club', 'Pas encore d\'actu.', staff ? '<a class="btn" href="#pub">Publier la première</a>' : '')}</div>`;
     else if (t === 'stages') { const up = S.events.filter(e => e.end >= nowS()).sort((a, b) => a.start.localeCompare(b.start)), g = k => up.filter(e => e.kind === k); c = [['stage', 'Stages'], ['event', 'Événements']].map(([k, l]) => `<h2>${l}</h2><div class="panel">${g(k).map(evCard).join('') || empty(typeIc[k], 'Rien de prévu pour l\'instant.')}</div>`).join(''); }
     else c = `<h2>Gymnases</h2><div class="panel">${S.gyms.map(g => `<a class="line" target="_blank" rel="noopener" href="${mapUrl(g.addr)}">${ic('pin')}<span><b>${esc(g.name)}</b><small>${esc(g.addr)}</small></span>${ic('link')}</a>`).join('') || empty('pin', 'Aucun gymnase.')}</div>
       <h2>Documents</h2><div class="panel">${S.docs.map(d => `<a class="line" href="#doc-${d.id}">${ic('file')}<span><b>${esc(d.title)}</b></span>${ic('next')}</a>`).join('') || empty('file', 'Aucun document.')}</div>
@@ -264,7 +264,7 @@ const H = {
     ${!past && !e.off && m?.status !== 'final' && kids.length ? `<h3>Votre réponse</h3>${kids.map(k => yesNo(e, k)).join('')}` : ''}
     <h3>${staff ? (past ? 'Faire l\'appel' : 'Présences') : 'L\'équipe'}<span>${yes} ${yes > 1 ? 'présents' : 'présent'}${ps.length ? ' sur ' + ps.length : ''}</span></h3>${ps.length ? `<div class="gauge big"><i style="width:${Math.min(100, yes / ps.length * 100)}%"></i></div>` : ''}
     ${staff ? `<div class="roll">${ps.map(p => `<div><b class="n">${esc(p.num)}</b><span>${esc(pname(p))}</span><div>${[['in', 'Présent', 'check'], ['late', 'Retard', 'clock'], ['out', 'Absent', 'x']].map(([v, l, i]) => `<button data-a="att" data-ev="${id}" data-p="${p.id}" data-v="${v}" class="${v}" aria-pressed="${a[p.id] === v}" aria-label="${esc(p.first)} : ${l}">${ic(i)}</button>`).join('')}</div></div>`).join('')}</div><button class="btn soft" data-a="allin" data-id="${id}">${ic('check')}Tous les autres sont présents</button>` : ''}
-    ${staff ? `<h3>Gérer</h3><div class="acts">${m && m.status !== 'annule' ? `<a class="btn" href="#marque-${id}">${ic('play')}${m.status === 'final' ? 'Corriger le score' : 'Marquer le score'}</a><a class="btn soft" href="#f-match~${id}">${ic('edit')}Modifier</a>` : ''}${e.off ? `<button class="btn soft" data-a="restore" data-id="${id}">${ic('undo')}Rétablir</button>` : m?.status === 'final' ? '' : `<a class="btn soft" href="#f-annuler~${id}">${ic('ban')}Annuler</a>`}</div>` : ''}`;
+    ${staff ? `<h3>Gérer</h3><div class="acts">${m && !e.off && (m.status === 'final' || m.status === 'prevu' && !past) ? `<a class="btn soft" href="#pub-${m.status === 'final' ? 'resultat' : 'rappel'}~${id}">${ic('club')}${m.status === 'final' ? 'Annoncer le résultat' : 'Annoncer le match'}</a>` : ''}${m && m.status !== 'annule' ? `<a class="btn" href="#marque-${id}">${ic('play')}${m.status === 'final' ? 'Corriger le score' : 'Marquer le score'}</a><a class="btn soft" href="#f-match~${id}">${ic('edit')}Modifier</a>` : ''}${e.off ? `<button class="btn soft" data-a="restore" data-id="${id}">${ic('undo')}Rétablir</button>` : m?.status === 'final' ? '' : `<a class="btn soft" href="#pub-annule~${id}">${ic('ban')}Annuler</a>`}</div>` : ''}`;
   },
   joueur(id) {
     const p = by('players', id); if (!p) return empty('user', 'Ce joueur n\'est plus dans l\'effectif.');
@@ -360,6 +360,7 @@ function openSheet(n, a, fresh) {
   clearTimeout(byeT); s.classList.remove('bye'); $('#scrim').classList.remove('bye');
   if (was && !fresh) { morph($('.inner', s), body); return; }
   if (!was) lastFocus = document.activeElement;
+  if (!$('#toast button')) $('#toast').className = '';
   s.innerHTML = `<div class="grab"><i></i><button class="round" data-a="close" aria-label="Fermer">${ic('x')}</button></div><div class="inner">${body}</div>`;
   s.style.transform = s.style.transition = ''; s.setAttribute('aria-label', $('.st,h3', s)?.textContent || 'Détail');
   s.hidden = $('#scrim').hidden = false; sheetOn = true; $('#page').inert = $('#tabs').inert = true; document.body.classList.add('lock');
